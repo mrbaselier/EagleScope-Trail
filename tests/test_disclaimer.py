@@ -105,3 +105,19 @@ def test_the_docs_render_tables_and_code(tmp_path):
     html = docs_view.render(tmp_path, "upgrade")
     assert "<table>" in html and "<pre>" in html
     assert docs_view.render(tmp_path, "manual") is None
+
+
+def test_every_document_in_the_docs_list_is_copied_into_the_image():
+    """A document missing from the Dockerfile opens as 'no such document' in the browser."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
+    copied = set()
+    for line in dockerfile.splitlines():
+        if line.startswith("COPY ") and "--from" not in line:
+            parts = line.split()[1:-1]
+            copied.update(parts)
+    for _title, path in docs_view.DOCS.values():
+        assert path in copied or any(path.startswith(c.rstrip("/") + "/") for c in copied), (
+            f"{path} is not copied into the image")

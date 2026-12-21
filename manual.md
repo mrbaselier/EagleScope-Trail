@@ -1109,6 +1109,17 @@ does not change that scan's findings until the next scan.
 
 ## 10. Data and storage
 
+**Store the data on an encrypted volume.** EagleScope keeps scan results, hostnames, IP addresses,
+certificates, reports and evidence. These can contain personal data, for example names and e-mail
+addresses in certificates, pages and DNS records. Keep the data folder (`/data` in Docker) and any
+backup or export on an encrypted disk or volume (for example LUKS, BitLocker or an encrypted cloud volume),
+and limit access to it. This is your responsibility as the operator.
+
+- Software bill of materials (EagleScope Pro): `docs/sbom.cdx.json` (CycloneDX 1.5, JSON) lists every
+  component of the full image: the Python and operating-system packages, the scanner binaries and their versions, ZAP, Java and
+  the vendored browser libraries. Regenerate it with `python3 tools/make_sbom.py` after the image is built.
+  Components whose version is not recorded are marked `unknown`.
+
 - Database: `eaglescope.sqlite` in the data directory (`/data` in Docker).
   Schema changes are numbered migrations in `eaglescope/db/migrations/`,
   applied once, in order, and tracked with `PRAGMA user_version`. Never edit a

@@ -196,7 +196,7 @@ RUN pip install .
 
 COPY config ./config
 COPY manual.md changes.md ./
-COPY docs/upgrade-manual.md ./docs/
+COPY docs/upgrade-manual.md docs/api-intro.md ./docs/
 COPY examples ./examples
 
 # Runs unprivileged. Scanning needs no elevated capability, and a container that

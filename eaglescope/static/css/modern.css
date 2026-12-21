@@ -146,7 +146,7 @@ body.layout-modern .m-page-head {
   padding: 20px 24px 14px;
 }
 body.layout-modern .m-page-title { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.015em; }
-body.layout-modern .m-page-sub { margin: 3px 0 0; color: var(--color-text-muted); font-size: 13.5px; max-width: 70ch; }
+body.layout-modern .m-page-sub { margin: 3px 0 0; color: var(--color-text-muted); font-size: 13.5px; max-width: 70ch; white-space: pre-line; }
 body.layout-modern .m-page-actions { display: flex; align-items: center; gap: 8px; }
 
 body.layout-modern .m-page {

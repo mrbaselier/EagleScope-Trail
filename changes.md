@@ -12,6 +12,20 @@ changed, why, and anything you need to do after pulling it.
   copied and checked file by file before the switch. The old volumes are kept until you remove them.
 - The original-work credit stays in the README and in `LICENSE`, which the MIT licence requires.
 
+## 2026-12-21 (logos, SBOM, API reference) — fixes and documents
+
+- **Logo.** `eaglescope.png` (the light-mode logo, favicon, sign page and report logo) is the new no-text
+  logo, resized to 512 px. The dark-mode `eaglescope-black.jpg` is unchanged. The new logo with text is
+  not placed yet.
+- **API reference did not open.** The image did not contain `docs/api-intro.md`, so the server returned
+  "no such document". The Dockerfile now copies it, and a test fails if any Docs file is left out.
+- **SBOM.** `docs/sbom.cdx.json` (CycloneDX 1.5) lists 294 components of the full image, read from the running
+  container by `tools/make_sbom.py`. The vendored browser libraries have no recorded version and are marked
+  `unknown`. The file is part of EagleScope Pro only.
+- **Data on encrypted volumes.** The manual (section 10) says the data can contain personal data and must be
+  kept on an encrypted volume.
+- **AdvancedScan text** in the sidebar and on the page is the agreed wording. Paragraphs are kept.
+
 ## 2026-12-21 (update) — Update Package: Trail to full version
 
 - **New variant.** `tools/make_update.py` builds the Update Package: a zip of the full product as files, with
