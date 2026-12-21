@@ -1,6 +1,6 @@
 # EagleScope
 
-<img src="EagleScope-banner.jpg" alt="EagleScope: Hunt Exposures at Eagle Speed" width="1408" height="704" />
+<img src="EagleScope-Banner.jpeg" alt="EagleScope: Hunt Exposures at Eagle Speed" width="1408" height="704" />
 
 [![CI](https://github.com/mrbaselier/EagleScope-EASM/actions/workflows/ci.yml/badge.svg)](https://github.com/mrbaselier/EagleScope-EASM/actions/workflows/ci.yml)
 
