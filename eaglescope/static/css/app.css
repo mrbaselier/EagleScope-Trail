@@ -205,6 +205,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
  * doesn't — the subtitle sentence ran past the card's edge. */
 .auth-gate-card .brand-text { white-space: normal; }
 .auth-gate-card a.brand { justify-content: center; text-align: center; width: 100%; }
+.auth-gate-card .brand-wordmark { width: 100%; max-width: none; height: auto; box-sizing: border-box; }
 
 .grid-cards {
   display: grid; gap: 12px;

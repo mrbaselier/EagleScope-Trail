@@ -57,7 +57,8 @@ Watch the log for the setup key:
 EagleScope setup key (save this; it creates the first admin account, then stops working for sign-in): ...
 ```
 
-Copy it. It is printed once, when the container first starts. Open **http://127.0.0.1:8099**, paste
+Copy it. It is printed when the container first starts, and the same key is kept in the data volume. The
+log is replaced on each rebuild, so if you need it later, run `docker compose exec eaglescope cat /data/auth.key`. Open **http://127.0.0.1:8099**, paste
 the key, create the first admin account and set up an authenticator app. After that, everyone signs in
 with their own account.
 

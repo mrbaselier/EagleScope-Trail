@@ -51,10 +51,11 @@ docker compose up --build
 ```
 
 - The app listens on `http://127.0.0.1:8099` only.
-- On the first start the container prints a **setup key** once. It is used one
-  time, on the setup screen, to create the first admin account. To read it later:
-  `docker compose logs eaglescope | grep "setup key"`, or
-  `docker compose exec eaglescope cat /data/auth.key`.
+- On the first start the container prints a **setup key** in its log, and saves it in the data volume
+  as `/data/auth.key`. It is used once, on the setup screen, to create the first admin account.
+  The log is replaced each time the container is rebuilt, so read the key from the data volume:
+  `docker compose exec eaglescope cat /data/auth.key`. Once the first admin exists, the key is no
+  longer needed for sign-in. Do not paste it into chats or tickets.
 - After that, everyone signs in with their own account: a password and a
   six-digit code from an authenticator app. See **Accounts and sign-in** below.
 - Set a fixed setup key with `EAGLESCOPE_AUTH_KEY` in `docker-compose.yml` if you
