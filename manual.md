@@ -159,10 +159,9 @@ missing. The Docker image bundles them.
 
 ## 3. The screens
 
-The new layout (the default) has a sidebar with four groups: **Overview**, **Findings**, **Scanning**
-and **Specific Testing (Nuclei)**. The classic layout has a rail of six sections, each with its
-sub-tabs along the top. Clicking **EagleScope** in the top bar returns to the Overview. On a narrow
-window the sidebar or rail becomes one scrolling row above the page.
+The sidebar has these groups: **Overview**, **EASM**, **Findings**, **Scanning**, **Security Scan**
+and **Specific Testing (Nuclei)**. **Settings** is in the top bar. Clicking **EagleScope** in the top bar
+returns to the Overview. On a narrow window the sidebar becomes one scrolling row above the page.
 
 A section can also be opened by typing its address. `#fix` opens What to fix, `#data`
 Configuration, `#changed` What changed, `#verify` Verify, `#schedules` Schedules and
@@ -257,7 +256,7 @@ of a page's name or its group, and press Enter.
 
 ## 4. Running a scan
 
-Open **Scans & projects** (in the classic layout, **Configuration → Scans & projects**), or use the
+Open **Scanning → Scans & projects**, or use the
 scan box in the first-run screen.
 
 1. Choose or create a project.
@@ -1731,8 +1730,7 @@ vendored in `static/vendor/`. There is no npm and no build step.
 - `theme.js` — light and dark theme, and the theme toggle.
 - `auth.js` — the access-key screen.
 - `exec.js` — the Asset Overview, its chips, and the Discovery Graph chip.
-- `modern.js`, `layout.js`, `icons.js` — the new layout's sidebar and shell, the choice between the
-  two layouts, and the icons they share.
+- `modern.js`, `icons.js` — the sidebar and shell, and the icons they share.
 - `settings.js` — Settings: the site address, the signing page text, the agreement switch and AI.
 - `verify.js` — Specific Testing (Nuclei): Run checks, History, Agreements and Templates.
 - `risk.js` — How scoring works and the editable weights. `views.js` holds the Overview page.
@@ -1771,8 +1769,8 @@ cannot pass unnoticed. The browser files are `test_ui_parser.py`, `test_ui_smoke
   `tests/test_new_hosts.py`; and brute force, wordlists and their roles by `tests/test_bruteforce.py`.
 - `tests/test_ui_parser.py` checks the query bar's parser, suggestions and legend.
 - `tests/test_ui_modern.py` checks the new layout: every page opens, both themes work, the command
-  palette navigates, the switch to the classic layout keeps every page, and the sidebar reaches every
-  page in a narrow window. With `EAGLESCOPE_SHOTS` set it writes screenshots of both layouts.
+  palette navigates, and the sidebar reaches every
+  page in a narrow window. With `EAGLESCOPE_SHOTS` set it writes screenshots.
 - `tests/test_ui_sign.py` runs the signing page in a browser for an all-tests link and a specific-tests
   link: no choice is shown for all tests, the page scrolls to the top after signing, and the
   confirmation shows.

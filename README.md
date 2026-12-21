@@ -88,8 +88,7 @@ did not type: neighbouring addresses in known ranges, and hostnames that certifi
 | **Specific Testing (Nuclei)** | **Run checks**, **History** and **Templates**. See *Verify* below. |
 | **Settings** (top bar) | Your account and MFA, API tokens, users and roles, the audit log, the public address for signing links, the text customers read when they sign, and AI. |
 
-The new layout is the default. The **Classic layout** button in the top bar shows the older layout with a
-rail of six sections; both show every page.
+The sidebar lists every page, in the groups described in the manual.
 
 Search with the query bar: `env:prod`, `status:200`, `risk_score>60`, `product:PHP>=7.4`,
 `product:!WordPress`. The **Legend** button lists every form with examples you can click.

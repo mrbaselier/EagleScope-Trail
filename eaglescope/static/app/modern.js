@@ -1,6 +1,5 @@
 // The modern shell: a grouped sidebar, a page header, a command palette, and the same
-// views underneath. Every page the classic layout reaches is listed here, so nothing
-// is lost by switching. Navigation goes through the same `navigate` as classic, so
+// views underneath. Every page is listed here. Navigation goes through `navigate`, so
 // hash routes and page state behave identically.
 
 import { h } from 'preact';
@@ -69,7 +68,7 @@ export const GROUPS = [
   },
 ];
 
-// Pages that are reachable but not in the sidebar, as in the classic layout.
+// Pages that are reachable but not in the sidebar.
 export const EXTRA_TABS = { overview: ['Overview', 'The first page the brand opens.', 'section.summary'] };
 
 const ICON = {
