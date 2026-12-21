@@ -12,6 +12,16 @@ changed, why, and anything you need to do after pulling it.
   copied and checked file by file before the switch. The old volumes are kept until you remove them.
 - The original-work credit stays in the README and in `LICENSE`, which the MIT licence requires.
 
+## 2026-12-21 (update) — Update Package: Trail to full version
+
+- **New variant.** `tools/make_update.py` builds the Update Package: a zip of the full product as files, with
+  SHA256SUMS, INSTALL.txt and REMOVE.txt. A Trail installation takes it by overwriting its files. The package
+  keeps the Trail's Docker project name, so the data volume is unchanged.
+- **Not signed yet.** SHA256SUMS detects damage, not tampering. Signed, per-customer delivery comes with the
+  licence server.
+- **Upgrade manual** has a section on the move from the trial to the full version.
+- **Trail build** now gives the Trail the same compose naming function as the Update Package.
+
 ## 2026-12-21 (agreements and API) — terms by use, API reference
 
 - **Agreement by use.** Using EagleScope means you automatically agree to our Terms of Service, Data

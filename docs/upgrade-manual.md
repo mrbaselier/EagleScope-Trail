@@ -22,6 +22,23 @@ Follow these steps in order. The backup comes first, so you can always go back.
 
 Database changes are applied automatically at start. They run once, in order, and are recorded.
 
+## From the free trial to the full version
+
+If you run EagleScope Trail (the free version from the public repository), the full version comes as an
+**Update Package**: a zip with the files of the full product. Use the `INSTALL.txt` in the package, which
+has the same steps as above with the file replacement made explicit:
+
+1. Make the snapshot or backup, and export your data, as in steps 1 and 2 above.
+2. Stop the application in the Trail folder: `docker compose stop`.
+3. Unpack the zip over the Trail folder, overwriting the files. Your `.env` and your `config` changes are kept.
+4. Check the files with `sha256sum -c SHA256SUMS`. Every line must say `OK`.
+5. Delete the files listed in `REMOVE.txt`, if any.
+6. Start it again: `docker compose up -d --build`.
+7. Open **Settings**. It now shows the full version. Install your licence in **Settings → Licence**.
+   Without a licence the application runs as the trial.
+
+The Docker project name and the data volume do not change, so your data stays where it was.
+
 ## Moving to another machine
 
 A licence is for one installation. To move EagleScope to a new machine, first export your data and
