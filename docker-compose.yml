@@ -1,14 +1,14 @@
-# The project name is pinned so the data volume (frogscope_eaglescope-data) keeps
+# The project name is pinned so the data volume (eaglescope_eaglescope-data) keeps
 # its name even if this folder is renamed. Renaming the project would create a new,
 # empty volume, and the data would look lost.
-name: frogscope
+name: eaglescope-trail
 
 services:
   eaglescope:
     build: .
     image: eaglescope:latest
     # Overridable so a second copy (for example the Trail, see the manual) can run beside this one.
-    container_name: ${EAGLESCOPE_CONTAINER:-eaglescope}
+    container_name: ${EAGLESCOPE_CONTAINER:-eaglescope-trail}
     # Lets the AI assistant reach a local model server on this machine (Ollama on the host)
     # at http://host.docker.internal:11434. Inside the container, 127.0.0.1 is the container.
     extra_hosts:

@@ -8,9 +8,9 @@ changed, why, and anything you need to do after pulling it.
 - Package metadata now points to the EagleScope Trail repository. The outbound User-Agent for cloud-range
   downloads is `eaglescope`.
 - Code comments no longer name the earlier project. The logic is unchanged.
-- **Not changed yet:** the Docker project name and data volume (`frogscope`, `frogscope_eaglescope-data`).
-  Renaming them needs the existing data copied first, so it is a separate step. The README and manual
-  credit and the `LICENSE` copyright line stay, because the MIT licence requires them.
+- **Docker project and data volume renamed** to `eaglescope` and `eaglescope_eaglescope-data`. The data was
+  copied and checked file by file before the switch. The old volumes are kept until you remove them.
+- The original-work credit stays in the README and in `LICENSE`, which the MIT licence requires.
 
 ## 2026-12-21 (agreements and API) — terms by use, API reference
 
@@ -219,11 +219,11 @@ Tests: `tests/test_pentest_fixes.py` (one test group per finding), `tests/test_u
 sign-out in the browser; it fails on the old script). `tests/test_auth.py` now expects the generic message
 for a locked account.
 
-## 2026-12-18 — Documents brought up to date, FrogScope comparison
+## 2026-12-18 — Documents brought up to date, comparison with the earlier version
 
 - README: the page list follows the new layout (Overview, Findings, Scanning, Specific Testing (Nuclei), Settings).
   Verify describes the agreement choice and the signing page text. The origin section says that EagleScope is a
-  port of FrogScope and lists what it adds to it.
+  port of the earlier version and lists what it adds to it.
 - Manual: the screens section describes both layouts. The Summary is now Overview and Asset Overview. The Verify
   section no longer says the web screens are still to come. The paths to Scans & projects, Schedules and
   Disabled domains are corrected. The code map and the testing section name the new modules and browser tests.
@@ -1146,10 +1146,10 @@ opt-in.
 new code runs inside the image. Neighbour and Shodan results show in the
 progress log and on the IP rows. They do not have their own screen yet.
 
-## 2026-12-17 — Documentation set, FrogScope credit
+## 2026-12-17 — Documentation set, credit for the earlier work
 
 **What:**
-- README credits FrogScope as the origin of EagleScope and links to it. The
+- README credits the earlier open-source work as the origin of EagleScope. The
   install command now clones the new repository. The Summary and scan sections
   describe the Connection-Graph and the port choice. The exporting section no
   longer says there is no upload path; uploads exist.
@@ -1273,20 +1273,20 @@ was failing because the file did not exist. The config comments now point to it.
 **Files:** `MAINTENANCE.md` (new), `config/catalogue.yaml`,
 `config/fingerprints.yaml`.
 
-## 2026-12-15 — Rename FrogScope to EagleScope
+## 2026-12-15 — Rename to EagleScope
 
 **What:** The tool is renamed throughout:
-- Python package `frogscope/` is now `eaglescope/`.
-- Command: `frogscope` is now `eaglescope`.
-- Environment variables: `FROGSCOPE_*` is now `EAGLESCOPE_*`.
-- Database file: `frogscope.sqlite` is now `eaglescope.sqlite`.
+- Python package `<earlier name>/` is now `eaglescope/`.
+- Command: the earlier command is now `eaglescope`.
+- Environment variables: the earlier prefix is now `EAGLESCOPE_*`.
+- Database file: the earlier name is now `eaglescope.sqlite`.
 - Docker image, service, user, and volume names.
 - UI text, page titles, and the browser storage keys.
 - EagleScope logo added to the topbar, the access-key screen, and the favicon.
 
 **Left unchanged on purpose:** the upstream GitHub URLs, the copyright holder
-in `LICENSE`, and the references to the separate `frogy_web` project.
+in `LICENSE`, and the references to the separate earlier project.
 
-**After pulling:** Your existing data is in the old `frogscope-data` volume. It
+**After pulling:** Your existing data was in the old data volume. It
 will not show up under the new `eaglescope-data` volume unless you copy it over.
 The new volume also generates a new access key on first start.

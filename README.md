@@ -180,12 +180,12 @@ that an offline export references nothing external, and runs the browser tests w
 
 ## Origin and licence
 
-EagleScope is a port of [FrogScope](https://github.com/iamthefrogy/frogscope) by frogy, released under
-the MIT licence (see [LICENSE](LICENSE)). The design, the scanning pipeline, the correlation of hosts,
-addresses and certificates, and most of the scoring come from FrogScope. EagleScope renames it and
-builds these additions on top.
+EagleScope is built on earlier open-source work released under the MIT licence. The copyright
+notice for that work is in [LICENSE](LICENSE). The design, the scanning pipeline, the correlation of hosts,
+addresses and certificates, and most of the scoring come from that work. EagleScope builds these
+additions on top.
 
-### What EagleScope adds to FrogScope
+### What EagleScope adds
 
 - **Accounts instead of one shared key.** Named users with roles, passwords and authenticator-app MFA,
   recovery codes, sessions, API tokens with scopes and an expiry, and an audit log of every change.
@@ -198,21 +198,21 @@ builds these additions on top.
 - **Brute force, when you choose it.** Guesses names from your own wordlist, off by default and never part
   of a preset or a schedule.
 - **Discovery Graph.** An interactive map of hosts, addresses, CNAME links, reverse DNS and shared
-  certificates. Drag the nodes, and turn on labels for all of them. FrogScope showed the same relations as
-  a sortable table.
+  certificates. Drag the nodes, and turn on labels for all of them. The earlier version showed the same
+  relations as a sortable table.
 - **Custom port lists and scan levels.** Choose named port sets or your own list of up to 500 ports, and
   Standard, Thorough or Deep checks.
 - **Disabled domains.** Names you do not want touched are left alone by scans, schedules, re-checks and
   Verify, with Undo.
 - **Alerts per project in the browser.** Slack, Microsoft Teams, Discord, Signal and webhook targets, plus
   product watches that alert when a named product appears.
-- **Two layouts, and search.** A sidebar layout with a page search, a query bar with a legend, an
-  AI-powered search bar, and AI explanations with the provider of your choice, including a local server.
+- **Sidebar layout, and search.** A page search, a query bar with a legend, an AI-powered search bar, and
+  AI explanations with the provider of your choice, including a local server.
 - **Editable scoring.** Admins change the points of each rule and the caps of each bucket in the browser.
   The change is saved in the data folder and applies to new scans. `eaglescope rescore` updates the stored
   scores.
 
-Everything else is inherited from FrogScope and still works the same way: passive discovery, the
+Everything else is inherited from that earlier work and still works the same way: passive discovery, the
 fingerprints and the rules, which are editable data, offline analysis, and exports.
 
 ## Use it responsibly

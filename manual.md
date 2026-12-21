@@ -5,7 +5,7 @@ person changing it. For installing and a quick tour, see [README.md](README.md).
 For the maintainer procedure for detection data, see [MAINTENANCE.md](MAINTENANCE.md).
 For what changed and when, see [changes.md](changes.md).
 
-EagleScope is a port of FrogScope. See the README for credits.
+EagleScope is built on earlier open-source work. See the README and LICENSE for credits.
 
 ---
 
