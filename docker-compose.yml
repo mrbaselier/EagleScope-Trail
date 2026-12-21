@@ -7,7 +7,8 @@ services:
   eaglescope:
     build: .
     image: eaglescope:latest
-    container_name: eaglescope
+    # Overridable so a second copy (for example the Trail, see the manual) can run beside this one.
+    container_name: ${EAGLESCOPE_CONTAINER:-eaglescope}
     # Lets the AI assistant reach a local model server on this machine (Ollama on the host)
     # at http://host.docker.internal:11434. Inside the container, 127.0.0.1 is the container.
     extra_hosts:
