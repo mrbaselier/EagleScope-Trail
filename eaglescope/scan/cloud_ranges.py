@@ -33,7 +33,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "eaglescope (+https://github.com/frogy/frogscope)"
+USER_AGENT = "eaglescope"
 FETCH_TIMEOUT = 20
 SUPPORTED_FORMATS = ("aws_ip_ranges_json", "gcp_cloud_json", "csv_cidr_first_column")
 

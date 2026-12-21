@@ -2,7 +2,7 @@
 
 -- Per-field changes between two runs.
 --
--- frogy_web's `changes` table records only whole-asset added/removed/modified,
+-- The earlier code's `changes` table records only whole-asset added/removed/modified,
 -- where "modified" means the integer score moved. That misses the changes that
 -- matter most: a host losing its WAF, or a status flipping 403 to 200, at an
 -- identical score. This table records the field, both values, and how much

@@ -1,6 +1,6 @@
 /* Design tokens.
  *
- * Token NAMES are deliberately identical to frogy2.0/assets/report.css so CSS
+ * Token NAMES are deliberately identical to the earlier report stylesheet so CSS
  * stays portable between the two tools. Chart colours come from the validated
  * palette — the categorical order below passed every gate of the palette
  * validator against this exact surface (#111115): adjacent CVD dE 8.4,

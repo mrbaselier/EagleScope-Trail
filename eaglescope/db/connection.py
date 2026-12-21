@@ -1,6 +1,6 @@
 """SQLite connection helpers.
 
-Adapted from frogy_web/db/connection.py (WAL, Row factory, foreign keys), with
+Adapted from the earlier code (WAL, Row factory, foreign keys), with
 the schema-version gate replaced — see migrate.py for why.
 """
 

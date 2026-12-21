@@ -1,6 +1,6 @@
 """Run-over-run change detection.
 
-Structure adapted from frogy_web/ingest/diff.py — previous-run lookup, set diff
+Structure adapted from the earlier code — previous-run lookup, set diff
 into added/removed/common, rows written to `changes`, a finding emitted per new
 asset. Four departures, each fixing something that makes the original unusable
 for this purpose:

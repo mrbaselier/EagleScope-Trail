@@ -1,10 +1,10 @@
 -- Initial schema.
 --
--- Adapted from frogy_web/db/schema.sql, whose projects/runs/assets/
+-- Adapted from the earlier code, whose projects/runs/assets/
 -- asset_attributes/findings/changes spine is the right per-run snapshot and
 -- diff model. Two deliberate departures:
 --
---   1. A wide, typed, indexed `endpoints` table. frogy keeps everything in an
+--   1. A wide, typed, indexed `endpoints` table. The earlier design keeps everything in an
 --      opaque attr_json blob, which cannot be filtered or sorted server-side —
 --      fatal for "every column has a filter" across 50+ columns. raw_json still
 --      carries every source column for the drawer, so nothing is lost.

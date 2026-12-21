@@ -1,7 +1,7 @@
 // The data grid: sticky header, a filter widget per column type, sortable
 // headers, and a row-click drawer.
 //
-// Filter semantics deliberately match the existing frogy report
+// Filter semantics deliberately match the existing report
 // (header.html:5871): AND across columns, OR within one column's values. The
 // difference is that this version is typed and runs in SQL over the whole run,
 // not over the rendered page.

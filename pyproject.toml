@@ -45,9 +45,9 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 eaglescope = "eaglescope.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/frogy/frogscope"
-Repository = "https://github.com/frogy/frogscope"
-Issues = "https://github.com/frogy/frogscope/issues"
+Homepage = "https://github.com/mrbaselier/EagleScope-Trail"
+Repository = "https://github.com/mrbaselier/EagleScope-Trail"
+Issues = "https://github.com/mrbaselier/EagleScope-Trail/issues"
 
 [tool.setuptools.packages.find]
 include = ["eaglescope*"]

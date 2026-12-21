@@ -6,7 +6,7 @@ becomes unreadable.
 
 Severity comes from the rule, not from the endpoint's score: a critical rule on
 an otherwise unremarkable host must still be visible. The reopen-on-reobserve
-behaviour follows frogy_web/ingest/store.py:upsert_finding.
+behaviour follows the earlier code:upsert_finding.
 """
 
 from __future__ import annotations

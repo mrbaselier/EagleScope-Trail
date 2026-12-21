@@ -65,7 +65,7 @@ def test_migrate_is_idempotent_and_records_the_version(tmp_path):
 
 
 def test_a_new_migration_is_applied_rather_than_silently_skipped(tmp_path):
-    """frogy_web's init_db() returns early when user_version >= SCHEMA_VERSION,
+    """The earlier code's init_db() returns early when user_version >= SCHEMA_VERSION,
     so any later schema edit silently never lands.
 
     Here the ledger records each migration individually, so a newly added file is

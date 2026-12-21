@@ -1,6 +1,6 @@
 """Ordered migration runner.
 
-frogy_web's init_db() does:
+The earlier code's init_db() does:
 
     current = conn.execute("PRAGMA user_version").fetchone()[0]
     if current >= SCHEMA_VERSION:

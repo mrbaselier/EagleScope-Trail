@@ -1,4 +1,4 @@
-"""Persistence. Upsert patterns adapted from frogy_web/ingest/store.py."""
+"""Persistence. Upsert patterns adapted from the earlier code"""
 
 from __future__ import annotations
 

@@ -3,6 +3,15 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-21 (names) — earlier project name removed from the code
+
+- Package metadata now points to the EagleScope Trail repository. The outbound User-Agent for cloud-range
+  downloads is `eaglescope`.
+- Code comments no longer name the earlier project. The logic is unchanged.
+- **Not changed yet:** the Docker project name and data volume (`frogscope`, `frogscope_eaglescope-data`).
+  Renaming them needs the existing data copied first, so it is a separate step. The README and manual
+  credit and the `LICENSE` copyright line stay, because the MIT licence requires them.
+
 ## 2026-12-21 (agreements and API) — terms by use, API reference
 
 - **Agreement by use.** Using EagleScope means you automatically agree to our Terms of Service, Data

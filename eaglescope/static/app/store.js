@@ -2,7 +2,7 @@
 //
 // Abstracts live-fetch from an inlined snapshot, so the same view code serves
 // both the served app and a future offline single-file export. Pattern taken
-// from frogy_web/static/app/orbis.js:20.
+// from the earlier code:20.
 
 import { getCsrf } from './auth.js';
 

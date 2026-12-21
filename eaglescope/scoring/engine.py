@@ -1,6 +1,6 @@
 """Scoring engine.
 
-Keeps the bucket-and-cap shape of frogy_web/scoring/engine.py, which is a good
+Keeps the bucket-and-cap shape of the earlier code, which is a good
 model — an executive understands "reachable / neglected / valuable". Four
 deliberate departures, each fixing something in the original:
 

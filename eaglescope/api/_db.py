@@ -1,4 +1,4 @@
-"""Request-scoped database and config access. Pattern from frogy_web/api/_db.py."""
+"""Request-scoped database and config access. Pattern from the earlier code"""
 
 from __future__ import annotations
 

@@ -357,7 +357,7 @@ def test_derived_aggregates_are_not_diffable(cfg):
 # ── Re-diff safety ──────────────────────────────────────────────────────────
 
 def test_rediffing_does_not_duplicate_rows(two_runs):
-    """frogy_web never deletes prior change rows and `changes` has no unique
+    """the earlier code never deletes prior change rows and `changes` has no unique
     constraint, so re-ingesting silently doubles every change."""
     conn, _first, latest, _manifest, cfg = two_runs
     before = conn.execute("SELECT COUNT(*) n FROM changes WHERE run_id = ?",

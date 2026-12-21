@@ -1,6 +1,6 @@
 """Compile a typed filter spec into parameterised SQL.
 
-Semantics deliberately match the existing frogy report (header.html:5871):
+Semantics deliberately match the existing report (header.html:5871):
 **AND across columns, OR within a single column's value list**, and free-text
 search ORs across cells. That is what users already expect.
 

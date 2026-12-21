@@ -81,7 +81,7 @@ def scored(ruleset, **kw):
 def test_absent_data_scores_nothing(ruleset):
     """The defect that mattered most.
 
-    frogy_web's compute_priority awards +6 for "TLS version unknown", +4 for
+    the earlier code's compute_priority awards +6 for "TLS version unknown", +4 for
     "Certificate validity unknown", +6 DMARC, +4 SPF, +3 DKIM, +2 DNSSEC — 25
     points against a hygiene cap of exactly 25, purely for data being absent.
     Fed an httpx CSV, every endpoint would max out its hygiene bucket on data
@@ -117,7 +117,7 @@ def test_skipped_rules_are_reported_not_hidden(ruleset):
 
 
 def test_capping_is_independent_of_rule_order(cfg, ruleset):
-    """frogy_web caps in source order, so which signals get truncated depends on
+    """the earlier code caps in source order, so which signals get truncated depends on
     where they happen to sit in the YAML. Shuffle and the score must not move."""
     import random
 
@@ -147,7 +147,7 @@ def test_capping_is_independent_of_rule_order(cfg, ruleset):
 
 
 def test_every_contribution_is_kept(ruleset):
-    """frogy_web truncates reasons to the top five, so "why 72?" cannot be
+    """the earlier code truncates reasons to the top five, so "why 72?" cannot be
     answered exactly. The drawer needs the whole trace."""
     _record, result = scored(
         ruleset, origin_exposed=True, no_waf=True, unprotected=True,

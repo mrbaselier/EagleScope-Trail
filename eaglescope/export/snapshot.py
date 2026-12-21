@@ -1,7 +1,7 @@
 """Offline single-file HTML export.
 
 Produces one .html that opens by double-click with networking disabled: no CDN,
-no fonts, no API. Adapted from frogy_web/export/snapshot.py, whose base64
+no fonts, no API. Adapted from the earlier code, whose base64
 `data:` URL plus import-map trick is the neat part — vendored ES modules become
 `data:text/javascript` URLs that a `file://` page can import.
 
