@@ -204,6 +204,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
  * topbar, where the full-height brand block has room. The 380px auth card
  * doesn't — the subtitle sentence ran past the card's edge. */
 .auth-gate-card .brand-text { white-space: normal; }
+.auth-gate-card a.brand { justify-content: center; text-align: center; width: 100%; }
 
 .grid-cards {
   display: grid; gap: 12px;
