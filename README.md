@@ -180,10 +180,10 @@ that an offline export references nothing external, and runs the browser tests w
 
 ## Origin and licence
 
-EagleScope is built on earlier open-source work released under the MIT licence. The copyright
-notice for that work is in [LICENSE](LICENSE). The design, the scanning pipeline, the correlation of hosts,
-addresses and certificates, and most of the scoring come from that work. EagleScope builds these
-additions on top.
+EagleScope is built on [FrogScope](https://github.com/iamthefrogy/frogscope), an earlier open-source
+project by frogy, released under the MIT licence. The copyright notice is in [LICENSE](LICENSE). The design,
+the scanning pipeline, the correlation of hosts, addresses and certificates, and most of the scoring come
+from that project. EagleScope builds these additions on top.
 
 ### What EagleScope adds
 
