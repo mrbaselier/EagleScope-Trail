@@ -37,7 +37,7 @@
 #   iot                cameras, printers, building systems
 #
 # MAINTENANCE
-# `source:` records provenance. See MAINTENANCE.md for how to
+# `source:` records provenance. The maintainer notes (kept outside the repository) describe how to
 # re-review against upstream and what was deliberately left out.
 
 version: 3

@@ -1,7 +1,7 @@
 """Which build is running.
 
 * EagleScope Pro has the `eaglescope.pro` package (the licensed features).
-* EagleScope Trail is made without that package (see the Trail sync in MAINTENANCE.md).
+* EagleScope Trail is made without that package (see the Trail sync in the maintainer notes).
 
 Shared code asks this module and never imports `eaglescope.pro` directly, so the same shared files
 work in both builds. Only Pro code may import `eaglescope.pro`.

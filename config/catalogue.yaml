@@ -6,7 +6,7 @@
 # honest answer is "no idea" — and the review starts from scratch every time.
 #
 # This file is that record. `eaglescope catalogue status` reads it and says how
-# stale each source is. MAINTENANCE.md holds the procedure.
+# stale each source is. The maintainer notes (kept outside the repository) hold the procedure.
 #
 # NOTHING HERE IS A DEPENDENCY. We do not download, bundle, execute, or require
 # nuclei or its templates. Upstream is read once by a human (or by Claude) during
