@@ -38,6 +38,8 @@ a.brand { color: inherit; text-decoration: none; border-radius: 6px; }
 a.brand:hover .brand-title { text-decoration: underline; }
 .brand-logo { height: 34px; width: auto; flex: 0 0 auto; border-radius: 4px; }
 .brand-logo-dark { display: none; }
+.brand-wordmark { height: 64px; width: auto; border-radius: 10px; display: block;
+  background: #1b222c; padding: 4px 10px; box-sizing: content-box; }
 body[data-theme="dark"] .brand-logo-light { display: none; }
 body[data-theme="dark"] .brand-logo-dark { display: block; mix-blend-mode: screen; border-radius: 0; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }

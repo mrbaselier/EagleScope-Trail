@@ -12,6 +12,13 @@ changed, why, and anything you need to do after pulling it.
   copied and checked file by file before the switch. The old volumes are kept until you remove them.
 - The original-work credit stays in the README and in `LICENSE`, which the MIT licence requires.
 
+## 2026-12-21 (wordmark) — the logo with its name is the main logo
+
+- The logo with its name (`eaglescope-logo.png`) is the main logo at the top of every page and on the
+  sign-in page. It has a dark background so it reads in light and dark themes. The icon (`eaglescope.png`)
+  stays for the favicon, the sign page and the reports.
+- The SBOM has its own section in the manual.
+
 ## 2026-12-21 (logos, SBOM, API reference) — fixes and documents
 
 - **Logo.** `eaglescope.png` (the light-mode logo, favicon, sign page and report logo) is the new no-text

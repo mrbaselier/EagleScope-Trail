@@ -216,10 +216,7 @@ export function ModernShell({ tab, nav = true, projects = [], project = '', onPr
   return html`<div class="app m-app">
     <header class="m-top">
       <a class="m-brand" href="#overview" title="EagleScope home">
-        <img class="brand-logo brand-logo-light" src="/static/img/eaglescope.png" alt="" />
-        <img class="brand-logo brand-logo-dark" src="/static/img/eaglescope-black.jpg" alt="" />
-        <span class="m-brand-text"><span class="brand-title">EagleScope</span>
-          <span class="brand-sub">Hunt Exposures at Eagle Speed</span></span>
+        <img class="brand-wordmark" src="/static/img/eaglescope-logo.png" alt="EagleScope: Hunt Exposures at Eagle Speed" />
       </a>
       ${projects.length > 0 && html`<select class="input m-project" value=${project} title="Project"
         aria-label="Project"

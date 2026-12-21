@@ -1115,10 +1115,22 @@ addresses in certificates, pages and DNS records. Keep the data folder (`/data` 
 backup or export on an encrypted disk or volume (for example LUKS, BitLocker or an encrypted cloud volume),
 and limit access to it. This is your responsibility as the operator.
 
-- Software bill of materials (EagleScope Pro): `docs/sbom.cdx.json` (CycloneDX 1.5, JSON) lists every
-  component of the full image: the Python and operating-system packages, the scanner binaries and their versions, ZAP, Java and
-  the vendored browser libraries. Regenerate it with `python3 tools/make_sbom.py` after the image is built.
-  Components whose version is not recorded are marked `unknown`.
+### Software bill of materials (EagleScope Pro)
+
+`docs/sbom.cdx.json` is the software bill of materials of the full image, in CycloneDX 1.5 (JSON). It lists
+every component the image contains: the Python packages, the operating-system packages, the scanner binaries
+(subfinder, httpx, dnsx, mapcidr, tlsx, naabu, nuclei) and their versions, nmap, OWASP ZAP, Java, and the
+browser libraries that are bundled with the application. Components whose version is not recorded in the
+image are marked `unknown`; the bundled browser libraries (Preact, Hooks and htm) are of this kind.
+
+Security teams use an SBOM to check for known vulnerabilities in each component. Load the file into any
+CycloneDX-capable scanner, or read it as plain JSON.
+
+To regenerate it after an image build, with the container running:
+
+```bash
+python3 tools/make_sbom.py eaglescope docs/sbom.cdx.json
+```
 
 - Database: `eaglescope.sqlite` in the data directory (`/data` in Docker).
   Schema changes are numbered migrations in `eaglescope/db/migrations/`,

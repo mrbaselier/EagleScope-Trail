@@ -46,11 +46,7 @@ export async function signOut() {
 }
 
 const BRAND = html`<a class="brand" href="/" title="EagleScope home" style="margin-bottom:var(--space-4)">
-  <span class="brand-logo-wrap"><img class="brand-logo brand-logo-light" src="/static/img/eaglescope.png" alt="" /><img class="brand-logo brand-logo-dark" src="/static/img/eaglescope-black.jpg" alt="" /></span>
-  <div class="brand-text">
-    <span class="brand-title">EagleScope</span>
-    <span class="brand-sub">Hunt Exposures at Eagle Speed</span>
-  </div>
+  <img class="brand-wordmark" src="/static/img/eaglescope-logo.png" alt="EagleScope: Hunt Exposures at Eagle Speed" />
 </a>`;
 
 function frame(title, body) {

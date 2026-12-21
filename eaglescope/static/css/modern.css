@@ -71,6 +71,9 @@ body.layout-modern .m-brand {
 }
 body.layout-modern .m-brand:hover { text-decoration: none; }
 body.layout-modern .m-brand .brand-logo { height: 30px; width: auto; border-radius: 6px; }
+/* The wordmark (logo with its name) is the main logo at the top of every page. */
+body.layout-modern .m-brand .brand-wordmark { height: 46px; width: auto; border-radius: 8px;
+  background: #1b222c; padding: 3px 8px; box-sizing: content-box; }
 body.layout-modern .m-brand .brand-title { font-weight: 650; letter-spacing: -0.01em; font-size: 15px; }
 body.layout-modern .m-brand .brand-logo-dark { display: none; }
 body.layout-modern[data-theme="dark"] .m-brand .brand-logo-light { display: none; }
