@@ -182,8 +182,6 @@ API section lists every route.
 
 - **[The manual](manual.md)**: how to run, use, configure and extend EagleScope.
 - **[Changes](changes.md)**: what changed, when, and any step needed after pulling.
-- **[Maintenance](MAINTENANCE.md)**: detection data, its review, and the browser tests.
-- **[The Verify plan](docs/verify-with-nuclei-plan.md)**: the design behind Verify.
 
 ## Development
 

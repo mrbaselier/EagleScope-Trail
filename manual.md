@@ -2,7 +2,7 @@
 
 How EagleScope works, from the point of view of the person using it and the
 person changing it. For installing and a quick tour, see [README.md](README.md).
-For the maintainer procedure for detection data, see [MAINTENANCE.md](MAINTENANCE.md).
+The maintainer procedure for detection data is kept outside this manual.
 For what changed and when, see [changes.md](changes.md).
 
 EagleScope is built on earlier open-source work. See the README and LICENSE for credits.
