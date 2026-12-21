@@ -90,7 +90,7 @@ def test_the_disclaimer_text_is_the_agreed_text(client, token):
 
 def test_the_docs_list_and_read_only_known_documents(client, token):
     ids = [d["id"] for d in client.get("/api/docs", headers=_auth(token)).get_json()["docs"]]
-    assert ids == ["manual", "upgrade", "changes"]
+    assert ids == ["manual", "api", "upgrade", "changes"]
     for name in ids:
         r = client.get(f"/api/docs/{name}", headers=_auth(token))
         assert r.status_code == 200, name

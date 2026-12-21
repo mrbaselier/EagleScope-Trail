@@ -17,7 +17,7 @@ PARAGRAPHS = [
     "store or process your operational scan data on its servers. The only information retained on EagleScope's "
     "infrastructure is license-related information. For further details about what data may leave your "
     "environment, please consult the Data Security document, available on our website.",
-    "By using EagleScope, you acknowledge and agree to our Terms of Service, available on our website.",
+    "By using EagleScope, you automatically agree to our Terms of Service, our Data Processing and Security Testing Agreements, all available on our website.",
     "EagleScope is provided for authorized security assessment purposes only. You are solely responsible for "
     "ensuring that you have explicit permission and legal authorization to scan any endpoints, systems, "
     "networks, or infrastructure using the software.",

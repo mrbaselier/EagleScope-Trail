@@ -943,6 +943,11 @@ acceptance is recorded in the audit log with the name of the person who gave it.
 The disclaimer is asked again after a **major** upgrade (1.x to 2.0). Minor and patch releases do not ask.
 The text is in `eaglescope/disclaimer.py`.
 
+**Agreement by use.** Using EagleScope means you automatically agree to our Terms of Service, our
+Data Processing Agreement and our Security Testing Agreement, all on the website. These apply from the
+first use. A signed **Agreement** in the application (section 12b) is a separate, project-specific
+permission to test named endpoints. It does not replace those terms.
+
 **Docs.** The **Docs** item (Overview section) lists the documents shipped with the installation and shows
 each one in the browser: the manual, the **upgrade manual** and the changelog. The page
 reads only those three documents. The files are `manual.md`, `changes.md` and `docs/upgrade-manual.md`.
@@ -1172,6 +1177,9 @@ the other formats.
 
 ## 12. The web API
 
+The full list of routes for this edition is in the app under **Docs → API reference**. It is generated
+from the running installation, so it always matches what this build offers.
+
 All `/api/*` routes need a signed-in account. A browser holds a session cookie and
 sends a CSRF token on every write. A script sends an API token as
 `Authorization: Bearer esk_…`. `/`, `/healthz`, `/api/auth/status`, `/api/auth/login`
@@ -1296,7 +1304,9 @@ the token's scope.
 Verify runs check endpoints for specific known issues with
 [nuclei](https://github.com/projectdiscovery/nuclei), using templates the customer
 has agreed to. The web screens are under **Specific Testing (Nuclei)** (section 3; Agreements sit under Overview); this section
-describes the rules and the API behind them. The design is in `docs/verify-with-nuclei-plan.md`.
+describes the rules and the API behind them. Using EagleScope already means you agree to our Terms of Service,
+Data Processing Agreement and Security Testing Agreement (section 7e). An agreement here is the
+project-specific authorisation that each check needs. The design is in `docs/verify-with-nuclei-plan.md`.
 
 **Choosing the agreement.** A project can have several valid agreements. On the Agreements page an admin
 uses **Run under this one** on any agreement in force today; it is then marked *running now (chosen)*, and

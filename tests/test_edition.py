@@ -86,3 +86,19 @@ def test_trail_has_no_route_for_a_pro_feature(client, path):
 def test_pro_serves_its_routes(client):
     assert client.get("/api/verify/templates").status_code == 200
     assert client.get("/api/license").status_code == 200
+
+
+def test_the_docs_list_offers_the_api_reference(client):
+    ids = [d["id"] for d in client.get("/api/docs").get_json()["docs"]]
+    assert "api" in ids
+
+
+def test_the_api_reference_lists_the_routes_of_this_edition(client):
+    page = client.get("/api/docs/api").get_json()["html"]
+    assert "/api/projects" in page
+    assert "Bearer" in page or "Authorization" in page
+    if edition.IS_PRO:
+        assert "/api/verify/runs" in page and "/api/security" in page
+    else:
+        assert "/api/verify" not in page and "/api/security" not in page
+        assert "/api/schedules" not in page

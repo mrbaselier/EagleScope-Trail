@@ -3,6 +3,17 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-21 (agreements and API) — terms by use, API reference
+
+- **Agreement by use.** Using EagleScope means you automatically agree to our Terms of Service, Data
+  Processing Agreement and Security Testing Agreement. The disclaimer, the manual (Docs and Verify sections),
+  the README and the Data Security note say so. A project agreement in the app is still needed for each check.
+  After pulling: nothing to do. The disclaimer text changed, but acceptance is per major version, so no one is
+  asked again.
+- **API reference in Docs.** The Docs page has an API reference. The introduction (`docs/api-intro.md`) explains
+  sign-in, tokens and scopes, roles and errors. The route list is generated from the running app, so each
+  edition shows its own routes. Routes without a docstring get a short description from their method and path.
+
 ## 2026-12-21 (latest) — Pro and Trail editions
 
 - **Two editions.** EagleScope Pro is the full product. EagleScope Trail is the free trial: the same

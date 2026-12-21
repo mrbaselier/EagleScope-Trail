@@ -2327,9 +2327,11 @@ def docs_list():
 
 @api.get("/docs/<name>")
 def docs_read(name: str):
+    from flask import current_app
+
     from eaglescope import docs_view
 
-    page = docs_view.render(get_config().config_dir.parent, name)
+    page = docs_view.render(get_config().config_dir.parent, name, current_app)
     if page is None:
         return jsonify({"error": "no such document"}), 404
     return jsonify({"id": name, "title": docs_view.DOCS[name][0], "html": page})

@@ -15,6 +15,9 @@ EagleScope comes as **EagleScope Trail** (free: the outside view of your estate,
 **EagleScope Pro** (licensed: scheduled scans, Specific Testing with Nuclei, Security Scan, the EASM
 management report and the AI assistant). The manual lists exactly what each one includes.
 
+By using EagleScope you automatically agree to our Terms of Service, Data Processing Agreement and
+Security Testing Agreement, all on the website.
+
 ## What it does
 
 1. **Finds what is out there.** Subdomains, open ports, web services, TLS certificates, DNS and the
