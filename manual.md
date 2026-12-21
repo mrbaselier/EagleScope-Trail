@@ -1154,6 +1154,11 @@ python3 tools/make_sbom.py eaglescope docs/sbom.cdx.json
 
 ## 11. Command line
 
+The `eaglescope` command is installed inside the container, so run each command through it from the folder
+that holds `docker-compose.yml`: `docker compose exec eaglescope eaglescope <command>`. Use `-i` with `exec`
+when a command reads standard input, and copy files into the container with `docker compose cp` first. The
+README has examples. Without Docker (development), run `eaglescope` directly after `pip install -e .`.
+
 ```text
 eaglescope init | doctor | config | validate
 eaglescope scan TARGET... --project NAME --authorised [--profile web|common|wide|devices] [--no-subfinder] [--no-neighbour-ptr] [--shodan-internetdb] [--deep-fingerprint] [--screenshots] [--brute-force WORDLIST [--brute-rate N]]

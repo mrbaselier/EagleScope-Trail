@@ -140,16 +140,35 @@ has the rules in full.
 
 ## Command line
 
+The `eaglescope` command is installed inside the container, not on your computer. Run each command
+through the container, from the folder that holds `docker-compose.yml`:
+
 ```bash
-eaglescope scan acme.com                    # a live scan from the terminal
-cat hosts.txt | eaglescope scan - --project acme --authorised   # targets from standard input
-eaglescope query --project acme --format hosts                 # hosts out, one per line
-eaglescope ingest scan.csv --project acme    # import an httpx CSV
-eaglescope report                            # the report in the terminal
-eaglescope doctor                            # check the scanners and the configuration
-eaglescope kev sync                          # load CISA's list of exploited products
-eaglescope user --help                       # accounts, roles, MFA and recovery
+docker compose exec eaglescope eaglescope <command>
 ```
+
+For example:
+
+```bash
+docker compose exec eaglescope eaglescope scan acme.com                  # a live scan
+cat hosts.txt | docker compose exec -i eaglescope eaglescope scan - --project acme --authorised  # targets from standard input
+docker compose exec eaglescope eaglescope query --project acme --format hosts   # hosts out, one per line
+docker compose exec eaglescope eaglescope report                         # the report in the terminal
+docker compose exec eaglescope eaglescope doctor                         # check the scanners and the configuration
+docker compose exec eaglescope eaglescope kev sync                       # load CISA's list of exploited products
+docker compose exec eaglescope eaglescope user --help                    # accounts, roles, MFA and recovery
+```
+
+To import a file such as an httpx CSV, copy it into the container first, because the container cannot read
+your files directly:
+
+```bash
+docker compose cp scan.csv eaglescope:/tmp/scan.csv
+docker compose exec eaglescope eaglescope ingest /tmp/scan.csv --project acme
+```
+
+Use `-i` with `exec` when a command reads standard input, as in the piped scan above. Without it, the
+input is not passed in.
 
 A command-line scan given `--project` obeys that project's disabled domains. Without `--project`, nothing is disabled.
 
