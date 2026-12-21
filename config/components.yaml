@@ -1,0 +1,96 @@
+# Passive component detection from the response a scan has already received.
+#
+# Nothing here sends a request. These rules read the response httpx stores
+# for each endpoint: its headers, its Set-Cookie names, and the first part of
+# its HTML body. Every match becomes one component row (kind, name, version).
+#
+# Each rule is a regular expression. Named groups `name` and `version` set the
+# component; a rule with `literal` always names the component the same way.
+# Keep patterns case-insensitive unless the header is case-sensitive by design.
+
+headers:
+  - header: server
+    pattern: '^(?P<name>[A-Za-z][\w.-]*(?: [A-Za-z][\w.-]*)*)/(?P<version>\d[\w.]*)'
+    kind: server
+  - header: server
+    pattern: '\((?P<name>Debian|Ubuntu|CentOS|Red Hat|Win32|Win64|FreeBSD)\)'
+    kind: os
+  - header: x-powered-by
+    pattern: '^(?P<name>PHP)/(?P<version>\d[\w.]*)'
+    kind: language
+  - header: x-powered-by
+    pattern: '^(?P<name>ASP\.NET)'
+    kind: framework
+  - header: x-powered-by
+    pattern: '^(?P<name>Express)'
+    kind: framework
+  - header: x-aspnet-version
+    literal: ASP.NET
+    version_from_value: true
+    kind: framework
+  - header: x-aspnetmvc-version
+    literal: ASP.NET MVC
+    version_from_value: true
+    kind: framework
+  - header: x-generator
+    pattern: '^(?P<name>[A-Za-z][\w .-]*?)\s*(?P<version>\d[\w.]*)?(?:\s|\(|$)'
+    kind: cms
+  - header: x-drupal-cache
+    literal: Drupal
+    kind: cms
+  # Jenkins sends its own version on every response (CISA lists Jenkins flaws).
+  - header: x-jenkins
+    literal: Jenkins
+    version_from_value: true
+    kind: application
+
+cookies:
+  - name: '^PHPSESSID$'
+    literal: PHP
+    kind: language
+  - name: '^ASP\.NET_SessionId$'
+    literal: ASP.NET
+    kind: framework
+  - name: '^JSESSIONID$'
+    literal: Java Servlet
+    kind: language
+  - name: '^laravel_session$'
+    literal: Laravel
+    kind: framework
+  - name: '^csrftoken$'
+    literal: Django
+    kind: framework
+  - name: '^(wordpress_|wp-settings-)'
+    literal: WordPress
+    kind: cms
+
+# <meta name="generator" content="..."> is written by most CMSs and site builders.
+meta_generator:
+  pattern: '<meta[^>]+name=["'']generator["''][^>]+content=["'']([^"'']+)["'']'
+  kind: cms
+
+# Libraries named in <script src="..."> by file name, e.g. jquery-3.5.1.min.js.
+scripts:
+  - pattern: '(?P<name>jquery|bootstrap|angular|react|vue|lodash|moment|backbone|prototype|mootools|underscore|swiper|slick)(?:[.-](?P<version>\d+(?:\.\d+)+))?[^/]*\.js(?:\?|$)'
+    kind: library
+
+# Display names and the spellings other sources use for the same product.
+# Used only to merge duplicate rows, so "Apache/2.4.49" from a header and
+# "Apache HTTP Server:2.4.49" from httpx become one component.
+aliases:
+  Apache HTTP Server: [apache, apache httpd, apache http server]
+  nginx: [nginx]
+  PHP: [php]
+  ASP.NET: [asp.net, asp.net mvc]
+  WordPress: [wordpress]
+  Drupal: [drupal]
+  Joomla: [joomla]
+  jQuery: [jquery]
+  Bootstrap: [bootstrap]
+  Express: [express]
+  Java Servlet: [java, jsp, java servlet]
+  Django: [django]
+  Laravel: [laravel]
+  Debian: [debian]
+  Ubuntu: [ubuntu]
+  Python: [python, basehttp]

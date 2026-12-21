@@ -1,0 +1,30 @@
+# Product names that CISA writes differently from the name a scan detects.
+#
+# KEV matches on exact names (intel/kev.py). Where one product has several
+# names in KEV, list them here, so that a detected product reaches every KEV
+# entry for it. Each `kev` name must match a KEV product name exactly, ignoring
+# case, spaces and punctuation. Nothing is matched by similarity.
+#
+# Keep this to products with a version probe or a passive version header, so
+# that every match it creates can be version-checked.
+
+aliases:
+  - detected: Confluence
+    kev:
+      - Confluence
+      - Confluence Server
+      - Confluence Server/Data Center
+      - Confluence Server and Data Center
+      - Confluence Server and Data Server
+      - Confluence Data Center and Server
+  - detected: Jira
+    kev:
+      - Jira
+      - Jira Server and Data Center
+  # The Server header reads "Apache/2.4.x", which components.yaml names
+  # "Apache HTTP Server". KEV lists httpd under "HTTP Server", and one CVE under
+  # just "Apache".
+  - detected: Apache HTTP Server
+    kev:
+      - HTTP Server
+      - Apache

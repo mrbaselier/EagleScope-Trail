@@ -1,0 +1,70 @@
+# The project name is pinned so the data volume (frogscope_eaglescope-data) keeps
+# its name even if this folder is renamed. Renaming the project would create a new,
+# empty volume, and the data would look lost.
+name: frogscope
+
+services:
+  eaglescope:
+    build: .
+    image: eaglescope:latest
+    container_name: eaglescope
+    # Lets the AI assistant reach a local model server on this machine (Ollama on the host)
+    # at http://host.docker.internal:11434. Inside the container, 127.0.0.1 is the container.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # 127.0.0.1 on the LEFT is still the important part even with the v2
+    # access-key gate below: defence in depth, not a substitute for it —
+    # without it Docker publishes the port on every interface.
+    ports:
+      # Where the web app listens on the host. The default keeps it on this machine.
+      # To let customers on your LAN open their signing links, set EAGLESCOPE_BIND in
+      # a .env file next to this file to your LAN address, for example 192.168.1.20.
+      # That also makes the admin sign-in reachable from the LAN, so only do it on a
+      # network you trust.
+      - "${EAGLESCOPE_BIND:-127.0.0.1}:8099:8099"
+    volumes:
+      - eaglescope-data:/data
+      # Config is meant to be edited — weights, keywords, ownership. Mounting it
+      # means your tuning survives a rebuild.
+      - ./config:/app/config
+    environment:
+      # Optional API keys widen passive subdomain discovery. Everything works
+      # without them; they simply find more.
+      # Keyed passive sources: create config/subfinder.yaml (subfinder's provider-config
+      # format; git-ignored), then uncomment the line below and rebuild. The keys stay
+      # in that file, which survives rebuilds because ./config is mounted.
+      #   SUBFINDER_CONFIG: /app/config/subfinder.yaml
+      EAGLESCOPE_DATA_DIR: /data
+      # Development licence key (public part only). Empty in the shipped build.
+      EAGLESCOPE_LICENCE_PUBKEYS: ${EAGLESCOPE_LICENCE_PUBKEYS:-}
+      # The setup key creates the first admin account. It is generated once on
+      # first start and printed to `docker logs` if left unset here. Uncomment
+      # to pin it instead (e.g. for CI). It has no use once an admin exists.
+      #   EAGLESCOPE_AUTH_KEY: some-long-random-string
+    restart: unless-stopped
+    # Scanning needs no privileges beyond outbound network.
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    # A wide scan runs several subfinder processes plus one httpx/naabu
+    # process each threaded in the dozens, all at once — I/O-bound (waiting
+    # on the network), not CPU-hungry, so there's no `cpus` limit here.
+    # Without a memory ceiling, an uncapped container under WSL2's shared VM
+    # budget can get OOM-killed mid-scan with no clear signal, which looks
+    # exactly like "the scan just returned fewer results this time."
+    mem_limit: 2g
+    ulimits:
+      # Comfortable headroom over the concurrent connections a wide scan
+      # opens (httpx + naabu threads + subfinder workers + SQLite/Flask).
+      nofile:
+        soft: 65536
+        hard: 65536
+    # Docker's embedded resolver / WSL2's NAT'd DNS forwarding is a known
+    # source of intermittent lookup failures under load. Pinned here instead
+    # of relying on it — only safe because no target domain needs an
+    # internal/split-horizon resolver to resolve correctly.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+
+volumes:
+  eaglescope-data:

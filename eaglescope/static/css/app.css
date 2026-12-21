@@ -1,0 +1,659 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code, .mono { font-family: var(--font-mono); font-size: 12px; }
+
+.muted    { color: var(--color-text-muted); }
+.subtle   { color: var(--color-text-subtle); }
+.nowrap   { white-space: nowrap; }
+.right    { text-align: right; }
+.num      { font-variant-numeric: tabular-nums; }
+
+/* ── Shell ────────────────────────────────────────────────────────────────── */
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  height: var(--topbar-height); flex: 0 0 var(--topbar-height);
+  padding: 0 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.brand { flex: 0 0 auto; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+a.brand { color: inherit; text-decoration: none; border-radius: 6px; }
+a.brand:hover .brand-title { text-decoration: underline; }
+.brand-logo { height: 34px; width: auto; flex: 0 0 auto; border-radius: 4px; }
+.brand-logo-dark { display: none; }
+body[data-theme="dark"] .brand-logo-light { display: none; }
+body[data-theme="dark"] .brand-logo-dark { display: block; mix-blend-mode: screen; border-radius: 0; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.brand-title { font-size: 19px; font-weight: 700; }
+.brand-sub { color: var(--color-text-subtle); font-weight: 400; font-size: 10.5px; }
+
+.tabs {
+  display: flex; gap: 2px; margin-left: 8px;
+  /* Fourteen tabs overflow a laptop viewport. Scrolling the nav keeps the run
+     picker and theme toggle reachable instead of wrapping them off screen. */
+  overflow-x: auto; scrollbar-width: none; min-width: 0;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer;
+  color: var(--color-text-muted); border: 1px solid transparent;
+  background: none; font: inherit;
+  /* Without this a two-word label wraps and the whole bar grows a second line. */
+  white-space: nowrap; flex: 0 0 auto;
+}
+.tab:hover { color: var(--color-text); background: var(--color-surface-muted); }
+.tab[aria-current="page"] {
+  color: var(--color-text); background: var(--color-primary-dim);
+  border-color: var(--color-primary);
+}
+
+.spacer { flex: 1; }
+
+.main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.view { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.view-scroll { flex: 1; overflow: auto; padding: 16px; }
+
+/* `EndpointsView` (`.view` → `.main` → Facets + `.grid-wrap`) was built to
+ * fill a full-height flex ancestor — the standalone tab it used to live in.
+ * Embedded inside a `.card` on the Summary page instead, `.card` has no
+ * height of its own, so `.view`'s `flex: 1` had nothing to size against and
+ * every child grew to its content height instead of scrolling internally:
+ * the pager (and its horizontal-scroll buttons) ended up hundreds of pixels
+ * below the fold, and the Facets sidebar scrolled with the whole page
+ * instead of on its own. This gives it back a real, bounded height so both
+ * regions scroll independently within it, same as the standalone tab did. */
+.embedded-table { height: min(70vh, 720px); display: flex; flex-direction: column; }
+
+/* ── Controls ─────────────────────────────────────────────────────────────── */
+
+button, select, input, textarea { font: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text); white-space: nowrap;
+}
+.btn:hover { border-color: var(--color-border-subtle); background: var(--color-surface-raised); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary-dim); border-color: var(--color-primary);
+               color: var(--color-text); }
+.btn-sm { padding: 3px 8px; font-size: 12px; }
+/* Irreversible actions. Outlined rather than filled, so a destructive button is
+ * never the most eye-catching thing on the page and cannot be hit by reflex. */
+.btn-danger { border-color: var(--color-danger); color: var(--color-danger); }
+.btn-danger:hover { background: rgba(239, 68, 68, 0.12);
+                    border-color: var(--color-danger); }
+/* A schedule firing on its own clock (scan/scheduler.py's tick, not a click
+ * in this browser) still needs visible feedback — this is that state. */
+.btn-warn { border-color: var(--color-warning); color: var(--color-warning); }
+.btn-warn:hover { background: rgba(245, 158, 11, 0.12); border-color: var(--color-warning); }
+
+/* Deleting things lives in its own visually separated block, below everything
+ * else, so nobody arrives at it by accident. */
+.danger-zone { border-color: var(--color-danger); }
+.danger-zone > h3 { color: var(--color-danger); }
+.danger-row { display: flex; gap: 12px; align-items: flex-start;
+              padding: 12px 0; border-top: 1px solid var(--color-border); }
+.danger-row:first-of-type { border-top: 0; }
+.danger-row > div { flex: 1; min-width: 0; }
+
+/* First-run setup. Full width like every other section — it was a narrow centred
+ * column, which left the two options cramped side by side. */
+.setup-head { margin-bottom: 16px; }
+.setup-head h1 { font-size: 22px; margin: 0 0 4px; }
+.setup-head p { margin: 0; max-width: 70ch; }
+
+.setup-step2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em;
+               color: var(--color-text-muted); font-weight: 600;
+               margin: 0 0 10px; }
+
+/* Two equal columns, stacking on a narrow viewport rather than squeezing. */
+.setup-options {
+  display: grid; gap: 16px; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+}
+.setup-option { display: flex; flex-direction: column; }
+.setup-option-head { display: flex; align-items: center; gap: 8px;
+                     margin-bottom: 8px; }
+.setup-option-tag {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 2px 7px; border-radius: 999px; font-weight: 700;
+  background: var(--color-primary-dim); border: 1px solid var(--color-primary);
+  color: var(--color-text); white-space: nowrap;
+}
+
+/* The step-by-step guide in Option 1. */
+.setup-guide { margin: 0 0 14px; padding-left: 18px; }
+.setup-guide > li { margin-bottom: 10px; }
+.setup-guide > li:last-child { margin-bottom: 0; }
+.setup-guide-step { font-weight: 600; margin-bottom: 4px; }
+.setup-cmd {
+  margin: 4px 0; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+  /* Long commands scroll inside the box rather than widening the page. */
+  overflow-x: auto; white-space: pre;
+}
+
+.input, select.input {
+  padding: 5px 9px; border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text); min-width: 0;
+}
+.input:focus, select.input:focus {
+  outline: none; border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-dim);
+}
+/* A basis and a minimum, so the bar never collapses when the toolbar wraps. */
+.omnibox-wrap { position: relative; flex: 1 1 320px; min-width: 240px; max-width: 520px; }
+.omnibox { width: 100%; font-family: var(--font-mono); font-size: 12px; }
+.suggest {
+  position: absolute; top: 100%; left: 0; z-index: 30; min-width: 320px; max-height: 260px;
+  overflow: auto; margin: 2px 0 0; padding: 4px 0; list-style: none;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.suggest li { padding: 4px 10px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; }
+.suggest li.on, .suggest li:hover { background: rgba(127, 127, 127, 0.18); }
+
+/* ── Layout helpers ───────────────────────────────────────────────────────── */
+
+.toolbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); padding: 14px 16px;
+}
+.card h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase;
+           letter-spacing: 0.07em; color: var(--color-text-muted); font-weight: 600; }
+
+/* v2: the app-wide access-key screen, shown instead of the whole app shell
+   until a valid key is stored. */
+.auth-gate {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--color-bg); padding: 24px;
+}
+.auth-gate-card { width: 100%; max-width: 380px; }
+/* `.brand-text`/`.brand-sub` default to `white-space: nowrap` for the wide
+ * topbar, where the full-height brand block has room. The 380px auth card
+ * doesn't — the subtitle sentence ran past the card's edge. */
+.auth-gate-card .brand-text { white-space: normal; }
+
+.grid-cards {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi-value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums;
+             letter-spacing: -0.02em; }
+.kpi-label { font-size: 12px; color: var(--color-text-muted); }
+.kpi-note  { font-size: 11px; color: var(--color-text-subtle); }
+/* Both the trend delta and the sparkline fall back to a short note when there is
+ * only one run. Inline, the two ran together as "no prior scanneeds 2+ runs", so
+ * they stack instead. */
+.stat-empty { display: block; font-size: 11px; color: var(--color-text-muted); }
+
+/* ── Chips ────────────────────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border-radius: 999px; font-size: 11px;
+  background: var(--color-surface-muted); border: 1px solid var(--color-border);
+  white-space: nowrap; max-width: 100%;
+}
+.chip-list { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip.removable { cursor: pointer; }
+.chip.removable:hover { border-color: var(--color-danger); }
+
+/* Severity and state chips always carry a glyph plus text — colour alone must
+ * never be the only signal. */
+.chip[data-state="bad"]     { color: var(--status-critical); border-color: var(--status-critical); }
+.chip[data-state="warn"]    { color: var(--status-medium);   border-color: var(--status-medium); }
+.chip[data-state="good"]    { color: var(--status-good);     border-color: var(--status-good); }
+.chip[data-state="neutral"] { color: var(--color-text-muted); }
+.chip[data-state="info"]    { color: var(--color-info);      border-color: var(--color-info); }
+
+/* ── Data grid ────────────────────────────────────────────────────────────── */
+
+.grid-wrap { flex: 1; overflow: auto; position: relative; }
+
+table.grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+
+table.grid th, table.grid td {
+  padding: 0 10px; height: var(--row-height);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; max-width: 460px;
+}
+
+table.grid thead th {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--color-surface-muted);
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--color-text-muted);
+  cursor: pointer; user-select: none;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+table.grid thead th:hover { color: var(--color-text); }
+table.grid thead tr.filters th {
+  top: var(--row-height); z-index: 2; padding: 3px 6px; height: auto;
+  background: var(--color-surface); text-transform: none; letter-spacing: 0;
+  cursor: default;
+}
+table.grid thead tr.filters input,
+table.grid thead tr.filters select {
+  width: 100%; padding: 2px 5px; font-size: 11px;
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: 6px; color: var(--color-text);
+}
+table.grid thead tr.filters .active { border-color: var(--color-primary); }
+
+table.grid tbody tr:hover { background: var(--color-surface-muted); }
+table.grid tbody tr[aria-selected="true"] { background: var(--color-primary-dim); }
+table.grid td.cell-num { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid td.cell-mono { font-family: var(--font-mono); font-size: 12px; }
+
+.sort-arrow { color: var(--color-primary); margin-left: 3px; }
+
+/* ── Facets ───────────────────────────────────────────────────────────────── */
+
+.facets {
+  width: 260px; flex: 0 0 260px; overflow: auto;
+  background: var(--color-surface); border-right: 1px solid var(--color-border);
+  padding: 12px;
+}
+.facet { margin-bottom: 14px; }
+.facet-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--color-text-muted); font-weight: 600; margin-bottom: 5px;
+  cursor: pointer;
+}
+.facet-row {
+  display: flex; align-items: center; gap: 6px; padding: 2px 3px;
+  border-radius: 6px; cursor: pointer; font-size: 12px;
+}
+.facet-row:hover { background: var(--color-surface-muted); }
+/* Immediate feedback on click, independent of the round trip to the server. */
+.facet-row[data-on] { background: var(--color-primary-dim); }
+.facet-row[data-on] .label { color: var(--color-text); }
+.facet-row input { margin: 0; accent-color: var(--color-primary);
+                   flex: 0 0 auto; }
+.facet-row .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Tabular figures and a reserved width, so a count going from 9 to 1,204 does not
+ * re-lay-out the row. */
+.facet-row .count { color: var(--color-text-subtle); font-variant-numeric: tabular-nums;
+                    font-size: 11px; flex: 0 0 auto; min-width: 34px;
+                    text-align: right; }
+
+/* ── Drawer ───────────────────────────────────────────────────────────────── */
+
+.drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 40;
+}
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 41;
+  width: min(760px, 100vw);
+  background: var(--color-surface); border-left: 1px solid var(--color-border);
+  box-shadow: var(--shadow-soft);
+  display: flex; flex-direction: column;
+}
+.drawer-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.drawer-title { font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+                overflow: hidden; text-overflow: ellipsis; }
+.drawer-tabs { display: flex; gap: 2px; padding: 8px 12px 0;
+               border-bottom: 1px solid var(--color-border); }
+.drawer-body { flex: 1; overflow: auto; padding: 14px 16px; }
+
+.kv { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 3px 14px; }
+.kv dt { color: var(--color-text-muted); font-size: 12px; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ── Misc ─────────────────────────────────────────────────────────────────── */
+
+.empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 60px 20px; text-align: center; color: var(--color-text-muted);
+}
+.empty h2 { margin: 0; font-size: 16px; color: var(--color-text); }
+
+.dropzone {
+  border: 2px dashed var(--color-border-subtle); border-radius: var(--radius-md);
+  padding: 34px; text-align: center; color: var(--color-text-muted);
+  transition: border-color 0.12s, background 0.12s;
+}
+.dropzone.over { border-color: var(--color-primary); background: var(--color-primary-dim);
+                 color: var(--color-text); }
+
+.bar { height: 8px; border-radius: 999px; background: var(--color-surface-muted);
+       overflow: hidden; display: flex; }
+/* A 2px surface-coloured gap separates adjacent segments, so touching fills
+ * stay legible without relying on colour contrast between them. */
+.bar > span { height: 100%; border-right: 2px solid var(--color-surface); }
+.bar > span:last-child { border-right: 0; }
+
+.banner {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-sm); border: 1px solid var(--color-warning);
+  background: rgba(245, 158, 11, 0.10); margin-bottom: 12px; font-size: 12px;
+}
+.banner.error { border-color: var(--color-danger); background: rgba(239, 68, 68, 0.10); }
+.banner.info  { border-color: var(--color-info);   background: rgba(59, 130, 246, 0.10); }
+.banner.success { border-color: var(--color-success); background: rgba(34, 197, 94, 0.12); color: var(--color-success); }
+
+.loading { padding: 40px; text-align: center; color: var(--color-text-muted); }
+
+.pager { display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+         border-top: 1px solid var(--color-border); background: var(--color-surface); }
+
+.fill-bar { height: 6px; border-radius: 999px; background: var(--color-surface-muted);
+            overflow: hidden; min-width: 80px; }
+.fill-bar > span { display: block; height: 100%; background: var(--series-1); }
+
+table.plain { border-collapse: collapse; width: 100%; }
+table.plain th, table.plain td {
+  text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--color-border);
+}
+table.plain th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+                 color: var(--color-text-muted); font-weight: 600; }
+
+.scroll-x { overflow-x: auto; }
+
+@media (max-width: 900px) {
+  .facets { display: none; }
+  .topbar { flex-wrap: wrap; height: auto; padding: 8px; }
+}
+
+/* ── Help ─────────────────────────────────────────────────────────────────── */
+/* A question mark beside a heading, fading a plain-English explanation in.
+ * Recessive until hovered: help that competes with the data is a distraction. */
+
+.help-holder { position: relative; display: inline-flex; align-items: center; }
+
+.help-dot {
+  width: 15px; height: 15px; flex: 0 0 15px; margin-left: 6px; padding: 0;
+  border-radius: 50%; cursor: pointer; font-size: 10px; line-height: 1;
+  font-weight: 700; font-family: var(--font-sans);
+  display: inline-grid; place-items: center;
+  background: transparent; color: var(--color-text-subtle);
+  border: 1px solid var(--color-border);
+}
+.help-dot:hover, .help-dot[aria-expanded="true"] {
+  color: var(--color-primary); border-color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+.help-dot:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+.help-panel {
+  position: absolute; top: calc(100% + 8px); z-index: 60;
+  width: min(380px, calc(100vw - 32px));
+  padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--color-surface-raised, var(--color-surface));
+  border: 1px solid var(--color-border-subtle, var(--color-border));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  font-size: 12px; line-height: 1.55; color: var(--color-text-muted);
+  text-transform: none; letter-spacing: normal; font-weight: 400;
+  /* Fade AND a small rise: a panel that only fades reads as a rendering glitch. */
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+  visibility: hidden; pointer-events: none;
+}
+.help-panel.open { opacity: 1; transform: translateY(0);
+                   visibility: visible; pointer-events: auto; }
+.help-panel.left  { left: 0; }
+.help-panel.right { right: 0; }
+.help-panel strong { display: block; margin-bottom: 6px; font-size: 12px;
+                     color: var(--color-text); }
+.help-panel p { margin: 0 0 8px; }
+.help-panel p:last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .help-panel { transition: opacity 1ms linear, visibility 1ms; transform: none; }
+}
+
+/* Help is guidance, never part of the deliverable. */
+@media print { .help-holder { display: none !important; } }
+
+.card-title {
+  display: flex; align-items: center; gap: 0;
+  margin: 0 0 10px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--color-text-muted); font-weight: 600;
+}
+
+/* ── Two-level navigation ─────────────────────────────────────────────────── */
+/* Fourteen equal tabs asked the reader to understand the whole tool before
+ * clicking anything. Five plain-language sections, each revealing its own
+ * sub-tabs, means one decision at a time. */
+
+.subnav {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  padding: 8px 16px; background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.subnav .tab { font-size: 12px; padding: 4px 9px; }
+.subnav-label { font-size: 11px; color: var(--color-text-subtle);
+                text-transform: uppercase; letter-spacing: 0.07em;
+                margin-right: 4px; }
+
+/* ── Layout (v3): left rail, one content column, menus ──────────────────── */
+
+.shell { flex: 1; min-height: 0; display: flex; }
+
+.rail {
+  flex: 0 0 188px; display: flex; flex-direction: column; gap: 2px;
+  padding: 12px 10px; overflow-y: auto;
+  background: var(--color-surface); border-right: 1px solid var(--color-border);
+}
+.rail .rail-item {
+  width: 100%; text-align: left; padding: 8px 12px; font-size: 13px;
+}
+.rail .rail-item[aria-current="page"] { font-weight: 600; }
+
+.content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.subnav {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  padding: 8px 16px; border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* A narrow window puts the sections in one scrolling row above the content. */
+@media (max-width: 820px) {
+  .shell { flex-direction: column; }
+  .rail {
+    flex: 0 0 auto; flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    border-right: 0; border-bottom: 1px solid var(--color-border); padding: 6px 8px;
+  }
+  .rail .rail-item { width: auto; flex: 0 0 auto; }
+}
+
+/* Menus built on <details>, so they need no script and close on a click. */
+details.menu { position: relative; display: inline-block; }
+details.menu > summary { list-style: none; cursor: pointer; }
+details.menu > summary::-webkit-details-marker { display: none; }
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 200px;
+  display: flex; flex-direction: column; padding: 4px;
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+.menu-item {
+  text-align: left; background: none; border: 0; padding: 7px 10px; font: inherit;
+  color: var(--color-text); border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+}
+.menu-item:hover { background: var(--color-surface-muted); }
+
+/* Cards sit a little off the page, and tables keep their header in view. */
+.card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+table.grid thead th { position: sticky; top: 0; z-index: 2; background: var(--color-surface); }
+
+/* Scan level presets: three choices, one pressed. */
+.preset {
+  text-align: left; padding: 10px 12px; font: inherit; cursor: pointer;
+  color: var(--color-text); background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+}
+.preset:hover { background: var(--color-surface-muted); }
+.preset.on { border-color: var(--color-primary); background: var(--color-primary-dim); }
+
+/* ── Type and surfaces (v4) ──────────────────────────────────────────────── */
+/* Sizes come from the scale in tokens.css. Card and table headings are in
+   sentence case: the tracked uppercase read as dated next to the data. */
+
+body { font-size: var(--text-md); line-height: 1.5; }
+
+.brand-title { font-size: var(--text-xl); font-weight: 650; letter-spacing: -0.02em; }
+.brand-sub { font-size: var(--text-xs); }
+
+.card { padding: 16px 18px; }
+.card h3 {
+  font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em;
+  text-transform: none; color: var(--color-text); margin-bottom: 12px;
+}
+
+.kpi-value { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.kpi-label { font-size: var(--text-sm); color: var(--color-text); font-weight: 500; }
+.kpi-note  { font-size: var(--text-xs); }
+.stat-empty { font-size: var(--text-xs); }
+
+table.plain th {
+  font-size: var(--text-xs); font-weight: 600; text-transform: none;
+  letter-spacing: 0; color: var(--color-text-muted);
+}
+.subnav-label { font-size: var(--text-xs); }
+
+.btn { font-size: var(--text-sm); padding: 6px 12px; }
+.btn-sm { font-size: var(--text-xs); padding: 4px 9px; }
+
+/* ── Boxes, spacing and the preflight panel (v5) ─────────────────────────── */
+
+/* Chips are tinted, not outlined: the colour is the text, on a light wash of it. */
+.chip {
+  border: 0; padding: 2px 8px; font-size: var(--text-xs); font-weight: 500;
+  background: var(--color-surface-muted);
+}
+.chip[data-state="bad"]     { background: color-mix(in srgb, var(--status-critical) 14%, transparent); }
+.chip[data-state="warn"]    { background: color-mix(in srgb, var(--status-medium) 16%, transparent); }
+.chip[data-state="good"]    { background: color-mix(in srgb, var(--status-good) 14%, transparent); }
+.chip[data-state="info"]    { background: color-mix(in srgb, var(--color-info) 14%, transparent); }
+.chip.removable:hover { background: color-mix(in srgb, var(--color-danger) 14%, transparent); }
+
+/* Banners: a coloured edge and a wash, no outline box. */
+.banner {
+  border: 0; border-left: 3px solid var(--color-warning);
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3);
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  font-size: var(--text-sm);
+}
+.banner.error { border-left-color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+.banner.info  { border-left-color: var(--color-info);   background: color-mix(in srgb, var(--color-info) 10%, transparent); }
+.banner.success { border-left-color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, transparent); color: var(--color-success); }
+
+/* Cards: a faint edge and a soft shadow, the same in both themes. */
+.card {
+  padding: var(--space-4) var(--space-5);
+  border-color: color-mix(in srgb, var(--color-border) 80%, transparent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+
+/* Spacing from the scale, for the shell and the common components. */
+.grid-cards { gap: var(--space-3); }
+.view-scroll { padding: var(--space-4); }
+.subnav { padding: var(--space-2) var(--space-4); gap: var(--space-1); }
+.btn { padding: var(--space-2) var(--space-3); }
+.btn-sm { padding: var(--space-1) var(--space-2); }
+.rail { padding: var(--space-3) var(--space-2); gap: var(--space-1); }
+table.plain th, table.plain td { padding: var(--space-2) var(--space-3); }
+
+/* Preflight: what the scan will do, before Start. */
+.preflight {
+  padding: var(--space-4) var(--space-5); border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+.preflight-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.preflight-head strong { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; }
+.preflight-stats {
+  display: grid; gap: var(--space-3); margin-bottom: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.preflight-stats > div { display: flex; flex-direction: column; gap: 2px; }
+.preflight-num { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.03em;
+                 font-variant-numeric: tabular-nums; line-height: 1.1; }
+.preflight-stats .subtle { font-size: var(--text-xs); }
+.preflight-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.preflight-steps li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+.preflight-steps li > .chip { flex: 0 0 auto; margin-top: 1px; }
+.preflight-third { color: var(--color-text-muted); margin-top: 2px; font-size: var(--text-xs); }
+
+/* Rows on a disabled domain: dimmed, with a "disabled" chip in the first column. */
+.grid tr.row-disabled td { color: var(--color-text-muted); }
+
+/* Screenshot gallery (What to fix > Screenshots). */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px; padding: 12px 16px; }
+.gallery-card { display: flex; flex-direction: column; text-align: left; padding: 0;
+  border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface);
+  cursor: pointer; overflow: hidden; }
+.gallery-card:hover, .gallery-card:focus-visible { border-color: var(--color-accent); }
+.gallery-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+  object-position: top; background: var(--color-surface-2, #eee); }
+.gallery-meta { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; }
+.gallery-host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-title { font-size: 12px; color: var(--color-text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-line { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* The AI mark in front of AI actions, and the name tags on the two search bars. */
+.ai-icon { display: inline-block; vertical-align: -2px; margin-right: 2px; color: var(--color-primary); }
+.btn-primary .ai-icon { color: inherit; }
+.bar-tag {
+  display: inline-flex; align-items: center; gap: 5px; align-self: center; flex: 0 0 auto;
+  padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  border: 1px solid var(--color-border); color: var(--color-text-muted);
+  background: var(--color-surface-muted, transparent);
+}
+.bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.btn-quiet { border-color: transparent; background: transparent; }
+.btn-ai { color: var(--color-primary); }
+.ai-toolbar, .query-toolbar { min-width: 0; }
+.bar-tag-ai { color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 45%, transparent); }
+
+/* The Docs page: rendered Markdown inside a card. */
+.doc-body { line-height: 1.6; }
+.doc-body h1 { font-size: 22px; margin: 0 0 var(--space-3); }
+.doc-body h2 { font-size: 17px; margin: var(--space-4) 0 var(--space-2); border-bottom: 1px solid var(--color-border); padding-bottom: 4px; }
+.doc-body h3 { font-size: 14px; margin: var(--space-3) 0 var(--space-2); }
+.doc-body p, .doc-body li { max-width: 80ch; }
+.doc-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: var(--space-2) 0; }
+.doc-body th, .doc-body td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.doc-body th { background: var(--color-surface-muted); }
+.doc-body code { font-family: var(--font-mono, monospace); font-size: 12px; }
+.doc-body pre { background: var(--color-surface-muted); padding: 10px; border-radius: 6px; overflow-x: auto; }

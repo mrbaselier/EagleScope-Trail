@@ -1,0 +1,55 @@
+# Device classification. Data only: edit here rather than in Python.
+#
+# A device is a host (hostname, or IP when the target had no name). Its services are the
+# open ports the scan found, plus the web endpoints it answered on. A device gets one TYPE,
+# the highest-priority kind among its services and its recognised product.
+#
+# Non-web ports come from the port scan (naabu, TCP). A UDP service such as IPsec (500/4500)
+# or SNMP (161) is only seen once a UDP probe runs; those entries are here for that.
+
+kinds:
+  network_device: {label: "Network & security device", priority: 1}
+  remote_access:  {label: "Remote access",             priority: 2}
+  database:       {label: "Database",                  priority: 3}
+  file_transfer:  {label: "File transfer / storage",   priority: 4}
+  iot:            {label: "IoT / building / printer",  priority: 5}
+  management:     {label: "Management console",        priority: 6}
+  webmail:        {label: "Webmail",                   priority: 7}
+  web:            {label: "Web service",               priority: 8}
+  other:          {label: "Other",                     priority: 9}
+
+# Recognised panels (ingest/fingerprint.py) by their group.
+panel_groups:
+  network_device: network_device
+  admin_panel:    management
+  infra_console:  management
+  ci_cd:          management
+  monitoring:     management
+  dev_tool:       management
+  database_ui:    database
+  webmail:        webmail
+  storage:        file_transfer
+  iot:            iot
+
+# Non-web ports and the service they usually are. proto: udp marks a UDP service; the TCP port scan
+# (naabu) cannot see it.
+ports:
+  21:    {service: FTP,                  kind: file_transfer}
+  22:    {service: SSH,                  kind: remote_access}
+  23:    {service: Telnet,               kind: remote_access}
+  161:   {service: SNMP,                 kind: network_device, proto: udp}
+  445:   {service: SMB,                  kind: file_transfer}
+  500:   {service: IPsec VPN (IKE),      kind: network_device, proto: udp}
+  1194:  {service: OpenVPN,              kind: network_device, proto: udp}
+  1433:  {service: MS SQL,               kind: database}
+  1723:  {service: PPTP VPN,             kind: network_device}
+  2375:  {service: Docker API,           kind: management}
+  3306:  {service: MySQL,                kind: database}
+  3389:  {service: RDP,                  kind: remote_access}
+  4500:  {service: IPsec NAT-T,          kind: network_device, proto: udp}
+  5432:  {service: PostgreSQL,           kind: database}
+  5900:  {service: VNC,                  kind: remote_access}
+  6379:  {service: Redis,                kind: database}
+  8291:  {service: MikroTik Winbox,      kind: network_device}
+  9100:  {service: Printer (raw),        kind: iot}
+  27017: {service: MongoDB,              kind: database}

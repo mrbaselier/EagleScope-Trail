@@ -1,0 +1,76 @@
+# Opt-in ACTIVE checks. Each probe sends one GET to a known path on every
+# endpoint that answered with a 2xx status, and reads a version from the reply.
+#
+# This is active: every probe is a request the target receives. It runs only
+# when the scan was started with the deep-fingerprint option. Keep the list
+# short. Each probe must be one plain GET of a file that a site publishes on
+# purpose or that a CMS always serves, and it must never try a login, a
+# payload or a path that changes anything.
+#
+# Two kinds of probe:
+#   pattern + must_contain  read one version with a regular expression, and
+#                           only when the body also contains `must_contain`
+#   format: npm | composer  parse a published manifest and list its declared
+#                           dependencies, each with the version range written there
+
+probes:
+  - id: wordpress-readme
+    path: /readme.html
+    must_contain: WordPress
+    pattern: 'Version (?P<version>\d+(?:\.\d+)+)'
+    name: WordPress
+    kind: cms
+  - id: drupal-changelog
+    path: /CHANGELOG.txt
+    must_contain: Drupal
+    pattern: 'Drupal (?P<version>\d+(?:\.\d+)+)'
+    name: Drupal
+    kind: cms
+  - id: joomla-manifest
+    path: /administrator/manifests/files/joomla.xml
+    must_contain: Joomla
+    pattern: '<version>(?P<version>\d+(?:\.\d+)+)</version>'
+    name: Joomla
+    kind: cms
+  # The next three are the version pages each product serves on purpose, for
+  # its own monitoring or login screen. One GET each, on endpoints already
+  # answering 200. Each one is in CISA's known-exploited list, so a version
+  # is what decides whether the finding applies.
+  - id: grafana-health
+    path: /api/health
+    must_contain: '"database"'
+    pattern: '"version":\s*"(?P<version>\d+(?:\.\d+)+)"'
+    name: Grafana
+    kind: monitoring
+  - id: jenkins-login
+    path: /login
+    must_contain: Jenkins
+    pattern: 'Jenkins ver\. (?P<version>\d+(?:\.\d+)+)'
+    name: Jenkins
+    kind: application
+  # Atlassian's login pages carry the version in a meta tag. Admins can hide it,
+  # in which case the match stays unknown. Jira 10.2+ is reported to hide it.
+  - id: confluence-login
+    path: /login.action
+    must_contain: ajs-version-number
+    pattern: 'name="ajs-version-number" content="(?P<version>\d+(?:\.\d+)+)"'
+    name: Confluence
+    kind: application
+  - id: jira-login
+    path: /login.jsp
+    must_contain: ajs-version-number
+    pattern: 'name="ajs-version-number" content="(?P<version>\d+(?:\.\d+)+)"'
+    name: Jira
+    kind: application
+  - id: tomcat-root
+    path: /
+    must_contain: Apache Tomcat
+    pattern: 'Apache Tomcat/(?P<version>\d+(?:\.\d+)+)'
+    name: Apache Tomcat
+    kind: application
+  - id: npm-manifest
+    path: /package.json
+    format: npm
+  - id: composer-manifest
+    path: /composer.json
+    format: composer

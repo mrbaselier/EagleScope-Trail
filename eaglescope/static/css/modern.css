@@ -1,0 +1,330 @@
+/* Modern layout.
+ *
+ * Every rule here is scoped under body.layout-modern, which main.js sets on load: the
+ * modern shell is the only layout. The palette is set for both themes: the dark one is
+ * the default, and body[data-theme="light"] switches it, as in tokens.css. Status and
+ * series colours are reused from tokens.css, so severity and state keep their meaning.
+ */
+
+/* ── Palette and shape ─────────────────────────────────────────────────────── */
+
+body.layout-modern {
+  --color-bg:             #0a0d12;
+  --color-surface:        #11151c;
+  --color-surface-muted:  #161b24;
+  --color-surface-raised: #1b2130;
+  --color-border:         #232b38;
+  --color-border-subtle:  #323c4d;
+  --color-text:           #e7ecf3;
+  --color-text-muted:     #9aa6b8;
+  --color-text-subtle:    #7c889b;
+  --color-primary:        #38bdf8;
+  --color-primary-dim:    rgba(56, 189, 248, 0.14);
+  --color-primary-strong: #0ea5e9;
+  --color-gridline:       rgba(100, 116, 139, 0.28);
+  --m-on-primary:         #04131d;
+  --m-shadow:             0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+body.layout-modern[data-theme="light"] {
+  color-scheme: light;
+  --color-bg:             #f4f6f9;
+  --color-surface:        #ffffff;
+  --color-surface-muted:  #f1f4f8;
+  --color-surface-raised: #ffffff;
+  --color-border:         #e2e8f0;
+  --color-border-subtle:  #cbd5e1;
+  --color-text:           #0f172a;
+  --color-text-muted:     #475569;
+  --color-text-subtle:    #64748b;
+  --color-primary:        #0369a1;
+  --color-primary-dim:    rgba(3, 105, 161, 0.10);
+  --color-primary-strong: #075985;
+  --color-gridline:       rgba(148, 163, 184, 0.35);
+  --m-on-primary:         #ffffff;
+  --m-shadow:             0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+body.layout-modern * { scrollbar-width: thin; }
+
+/* ── Top bar ───────────────────────────────────────────────────────────────── */
+
+body.layout-modern .m-app { height: 100vh; display: flex; flex-direction: column; }
+
+body.layout-modern .m-top {
+  display: flex; align-items: center; gap: 12px;
+  height: 56px; flex: 0 0 56px; padding: 0 14px 0 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+body.layout-modern .m-brand {
+  display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none;
+  border-radius: 8px; padding: 2px 6px 2px 0;
+}
+body.layout-modern .m-brand:hover { text-decoration: none; }
+body.layout-modern .m-brand .brand-logo { height: 30px; width: auto; border-radius: 6px; }
+body.layout-modern .m-brand .brand-title { font-weight: 650; letter-spacing: -0.01em; font-size: 15px; }
+body.layout-modern .m-brand .brand-logo-dark { display: none; }
+body.layout-modern[data-theme="dark"] .m-brand .brand-logo-light { display: none; }
+body.layout-modern[data-theme="dark"] .m-brand .brand-logo-dark { display: block; mix-blend-mode: screen; border-radius: 0; }
+
+body.layout-modern .m-project { width: 210px; height: 32px; }
+
+body.layout-modern .m-search {
+  display: flex; align-items: center; gap: 8px;
+  height: 32px; min-width: 240px; padding: 0 8px 0 10px;
+  background: var(--color-surface-muted); color: var(--color-text-muted);
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+body.layout-modern .m-search:hover { border-color: var(--color-border-subtle); color: var(--color-text); }
+body.layout-modern .m-search span { flex: 1; text-align: left; }
+body.layout-modern .m-search kbd {
+  font: 11px var(--font-mono); padding: 1px 5px; border-radius: 5px;
+  border: 1px solid var(--color-border-subtle); color: var(--color-text-subtle);
+}
+
+body.layout-modern .m-icon {
+  width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ── Sidebar and page frame ────────────────────────────────────────────────── */
+
+body.layout-modern .m-body { flex: 1; min-height: 0; display: flex; }
+
+body.layout-modern .m-side {
+  width: 236px; flex: 0 0 236px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 18px;
+  padding: 14px 10px 12px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+body.layout-modern .m-group { display: flex; flex-direction: column; gap: 2px; }
+body.layout-modern .m-group-title {
+  padding: 0 10px 6px; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase; color: var(--color-text-subtle);
+}
+
+body.layout-modern .m-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px;
+  padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-text-muted);
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+body.layout-modern .m-item svg { width: 18px; height: 18px; flex: 0 0 18px; }
+body.layout-modern .m-item:hover { background: var(--color-surface-muted); color: var(--color-text); }
+body.layout-modern .m-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+body.layout-modern .m-item.is-locked { opacity: 0.45; cursor: not-allowed; }
+body.layout-modern .m-item.is-locked:hover { background: transparent; color: inherit; }
+body.layout-modern .m-lock { margin-left: auto; font-size: 11px; padding: 1px 6px; border-radius: 999px;
+  border: 1px solid var(--color-border); color: var(--color-text-muted); }
+body.layout-modern .trial-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; margin: 0 0 16px; padding: 14px 18px; border-radius: 12px;
+  border: 1px solid var(--color-primary); background: var(--color-surface); }
+body.layout-modern .trial-banner-text { line-height: 1.5; color: var(--color-text); }
+body.layout-modern .trial-banner-text strong { display: block; margin-bottom: 2px; }
+body.layout-modern .m-item[aria-current="page"] {
+  background: var(--color-primary-dim); color: var(--color-primary); font-weight: 600;
+}
+
+body.layout-modern .m-side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--color-border); }
+
+body.layout-modern .m-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+body.layout-modern .m-page-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 14px;
+}
+body.layout-modern .m-page-title { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.015em; }
+body.layout-modern .m-page-sub { margin: 3px 0 0; color: var(--color-text-muted); font-size: 13.5px; max-width: 70ch; }
+body.layout-modern .m-page-actions { display: flex; align-items: center; gap: 8px; }
+
+body.layout-modern .m-page {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  padding: 0 16px 16px;
+}
+body.layout-modern .m-page > * { min-height: 0; }
+
+/* ── Command palette ───────────────────────────────────────────────────────── */
+
+body.layout-modern .m-palette-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding-top: 12vh; background: rgba(2, 6, 12, 0.55);
+}
+body.layout-modern .m-palette {
+  width: min(560px, 92vw); overflow: hidden;
+  background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--m-shadow), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+body.layout-modern .m-palette-input {
+  width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--color-border);
+  background: transparent; color: var(--color-text); font: inherit; font-size: 15px; outline: none;
+}
+body.layout-modern .m-palette-list { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+body.layout-modern .m-palette-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer;
+}
+body.layout-modern .m-palette-list li.on { background: var(--color-primary-dim); }
+body.layout-modern .m-palette-label { font-weight: 550; }
+body.layout-modern .m-palette-group { font-size: 12px; color: var(--color-text-subtle); }
+body.layout-modern .m-palette-empty { color: var(--color-text-muted); cursor: default; }
+
+/* ── Primitives, restyled for the modern shell ────────────────────────────── */
+
+body.layout-modern .btn {
+  height: 32px; padding: 0 12px; border-radius: var(--radius-sm);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  color: var(--color-text); font: inherit; font-size: 13px; font-weight: 550;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+body.layout-modern .btn:hover { background: var(--color-surface-raised); border-color: var(--color-border-subtle); }
+body.layout-modern .btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+body.layout-modern .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+body.layout-modern .btn-sm { height: 26px; padding: 0 9px; font-size: 12.5px; }
+body.layout-modern .btn-primary {
+  background: var(--color-primary); border-color: var(--color-primary); color: var(--m-on-primary); font-weight: 600;
+}
+body.layout-modern .btn-primary:hover { background: var(--color-primary-strong); border-color: var(--color-primary-strong); }
+body.layout-modern .btn-danger { color: var(--color-danger); border-color: var(--color-border); }
+body.layout-modern .btn-danger:hover { border-color: var(--color-danger); background: rgba(239, 68, 68, 0.10); }
+
+body.layout-modern .input,
+body.layout-modern select.input {
+  height: 32px; padding: 0 10px; border-radius: var(--radius-sm);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  color: var(--color-text); font: inherit; font-size: 13px;
+}
+body.layout-modern textarea.input { height: auto; padding: 8px 10px; }
+body.layout-modern .input:focus,
+body.layout-modern select.input:focus {
+  outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-dim);
+}
+
+body.layout-modern .card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--m-shadow); padding: 18px;
+}
+
+/* Tables breathe: taller rows and slightly larger text, as in Hadrian's lists. */
+body.layout-modern { --row-height: 44px; }
+body.layout-modern table.grid td { font-size: 13.5px; }
+body.layout-modern table.grid thead th { font-size: 11.5px; }
+
+/* Summary numbers: the headline figure on a card is the first thing the eye should find. */
+body.layout-modern .kpi-value { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+body.layout-modern .kpi-value .muted { font-size: 16px !important; }
+body.layout-modern .card h3 {
+  color: var(--color-text-muted); font-size: 12px; font-weight: 600;
+  text-transform: none; letter-spacing: 0;
+}
+
+body.layout-modern .chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 9px; border-radius: 999px; font-size: 12px;
+  background: var(--color-surface-muted); border: 1px solid var(--color-border);
+}
+
+body.layout-modern .banner { border-radius: var(--radius-sm); }
+
+/* The search bars: two labelled rows. Row 1 is the query and its actions; row 2 is the views
+   and the table tools. The AI bar is its own tinted strip, so it cannot be mistaken for the query. */
+body.layout-modern .toolbar {
+  flex-direction: column; align-items: stretch; gap: 0; padding: 0;
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+body.layout-modern .bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; }
+body.layout-modern .bar-row + .bar-row { border-top: 1px solid var(--color-border-subtle); padding-top: 8px; padding-bottom: 8px; }
+body.layout-modern .bar-row-tools { gap: 6px; }
+body.layout-modern .query-toolbar > .bar-row:first-child { padding-top: 0; }
+body.layout-modern .bar-row-tools .spacer { min-width: 8px; }
+body.layout-modern .bar-views { height: 30px; width: 190px; font-size: 12.5px; }
+
+/* Query row: the label is a quiet tag, the field takes the room, Apply is the one filled action. */
+body.layout-modern .query-toolbar .bar-tag {
+  height: 26px; padding: 0 10px; font-size: 11.5px; letter-spacing: 0.02em;
+  background: var(--color-surface-muted); border-color: var(--color-border-subtle);
+}
+body.layout-modern .query-toolbar .omnibox-wrap { flex: 1 1 360px; max-width: none; min-width: 260px; }
+body.layout-modern .omnibox { height: 34px; font-size: 12.5px; }
+
+/* Secondary actions are ghost buttons: no border until hovered, so the eye finds Apply and Columns. */
+body.layout-modern .btn-quiet { background: transparent; border-color: transparent; color: var(--color-text-muted); }
+body.layout-modern .btn-quiet:hover { background: var(--color-surface-muted); border-color: var(--color-border-subtle); color: var(--color-text); }
+body.layout-modern .btn-quiet[aria-expanded="true"] { color: var(--color-primary); }
+
+/* AI strip: a tinted band with the AI accent, its own input and an Ask button in that accent. */
+body.layout-modern .ai-toolbar {
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  border-bottom-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+}
+body.layout-modern .ai-toolbar .bar-row { padding: 9px 16px; }
+body.layout-modern .ai-toolbar .bar-tag-ai {
+  height: 26px; padding: 0 10px; font-size: 11.5px; background: var(--color-primary-dim);
+}
+body.layout-modern .ai-toolbar .input { flex: 1 1 380px; min-width: 260px; font-size: 13px; }
+body.layout-modern .btn-ai {
+  background: transparent; border-color: color-mix(in srgb, var(--color-primary) 60%, var(--color-border));
+  color: var(--color-primary); font-weight: 600;
+}
+body.layout-modern .btn-ai:hover { background: var(--color-primary-dim); border-color: var(--color-primary); }
+body.layout-modern .ai-note { font-size: 12px; color: var(--color-text-muted); }
+
+
+body.layout-modern table.grid th,
+body.layout-modern table.grid td { border-color: var(--color-border); }
+body.layout-modern table.grid thead th {
+  background: var(--color-surface-muted); color: var(--color-text-muted);
+  font-size: 12px; font-weight: 600;
+}
+body.layout-modern table.grid tbody tr:hover td { background: var(--color-surface-muted); }
+
+body.layout-modern .view-scroll { padding: 12px 8px 16px; }
+
+/* ── Narrow screens: the sidebar moves to the top as a strip ──────────────── */
+
+@media (max-width: 880px) {
+  body.layout-modern .m-body { flex-direction: column; }
+  body.layout-modern .m-side {
+    width: auto; flex: 0 0 auto; flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    border-right: 0; border-bottom: 1px solid var(--color-border); padding: 8px;
+  }
+  body.layout-modern .m-side > * { flex-shrink: 0; }
+  body.layout-modern .m-group { flex-direction: row; gap: 4px; flex: 0 0 auto; }
+  body.layout-modern .m-group-title { display: none; }
+  body.layout-modern .m-item { white-space: nowrap; width: auto; }
+  body.layout-modern .m-side-foot { margin-top: 0; padding-top: 0; border-top: 0; }
+  body.layout-modern .m-search span { display: none; }
+  body.layout-modern .m-search { min-width: 0; }
+}
+
+
+/* Logo and slogan: the name on one line, the slogan under it, never running into the logo. */
+body.layout-modern .m-brand-text { display: flex; flex-direction: column; line-height: 1.15; margin-left: 10px; }
+body.layout-modern .m-brand .brand-sub { display: block; white-space: nowrap; font-size: 11px; margin-top: 2px; }
+
+/* Back, above the Settings title: a quiet text link, not a button. */
+body.layout-modern .m-back-link {
+  align-self: flex-start; padding: 0; margin: 0 0 6px; border: 0; background: none;
+  color: var(--color-text-muted); font: inherit; font-size: 13px; cursor: pointer;
+}
+body.layout-modern .m-back-link:hover { color: var(--color-primary); text-decoration: underline; }
+body.layout-modern .m-back-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+body.layout-modern .m-page-titles { display: flex; flex-direction: column; min-width: 0; }
+
+/* The EagleScope Trail banner: one line above every page. It cannot be dismissed. */
+.trail-banner { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 8px 16px; background: var(--color-primary-dim); color: var(--color-text);
+  border-bottom: 1px solid var(--color-primary); font-size: 13px; line-height: 1.4; text-align: center; }
