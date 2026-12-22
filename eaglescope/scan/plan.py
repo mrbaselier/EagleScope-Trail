@@ -11,6 +11,7 @@ import ipaddress
 from typing import Any
 
 from eaglescope.scan import discovery as disc
+from eaglescope.scan import email_auth
 from eaglescope.scan import options as opts
 from eaglescope.scan.options import parse, resolve_profile
 
@@ -67,6 +68,14 @@ def build(payload: dict, *, wordlist_path: str = "") -> dict[str, Any]:
             "third_party": None,
             "detail": f"Reads the TXT and MX records of {len(options.domains)} domain(s) to see "
                       "which cloud services they name. DNS lookups only.",
+        })
+    if options.email_auth and options.domains:
+        steps.append({
+            "name": "Email authentication (SPF, DKIM, DMARC)", "touches_targets": False,
+            "third_party": "The name servers of your domains receive the lookups.",
+            "detail": f"Reads the SPF, DMARC and common DKIM records of {len(options.domains)} domain(s). "
+                      f"DKIM is looked up under {len(email_auth.DKIM_SELECTORS)} common selectors, so a "
+                      "private selector is not seen. Nothing connects to a web or mail server.",
         })
     if options.permutations and options.domains:
         steps.append({

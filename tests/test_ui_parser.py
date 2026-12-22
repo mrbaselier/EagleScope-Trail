@@ -210,7 +210,7 @@ def test_a_set_of_checkboxes_names_its_preset_or_none(page):
     # Deep fingerprint alone is not a preset, so the form must say Custom.
     assert preset_for({"shodanInternetdb": False, "deepFingerprint": True, "screenshots": False}) is None
     everything = {"shodanInternetdb": True, "deepFingerprint": True, "screenshots": True,
-                  "wayback": True, "saasDns": True, "permutations": True}
+                  "wayback": True, "saasDns": True, "permutations": True, "emailAuth": True}
     assert preset_for(everything) == "all-in"
     # Deep without the discovery sources is still Deep, not All-in.
     assert preset_for({"shodanInternetdb": True, "deepFingerprint": True, "screenshots": True}) == "deep"

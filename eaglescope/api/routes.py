@@ -2360,6 +2360,33 @@ def docs_read(name: str):
 
 
 
+@api.get("/email-auth")
+def email_auth_list():
+    """SPF, DKIM and DMARC of each typed domain in a run (scan/email_auth.py). Empty when the
+    scan did not run the check. DNS results only: nothing here was sent to a mail server."""
+    conn = get_db()
+    run = resolve_run(conn, request.args.get("run"), request.args.get("project"))
+    if not run:
+        return jsonify({"error": "no runs ingested yet"}), 404
+
+    def parsed(value, default):
+        try:
+            return json.loads(value) if value else default
+        except json.JSONDecodeError:
+            return default
+
+    domains = [{
+        "domain": row["domain"],
+        "spf": parsed(row["spf_json"], None),
+        "dmarc": parsed(row["dmarc_json"], None),
+        "dkim": parsed(row["dkim_json"], {"selectors": [], "tried": 0}),
+        "findings": parsed(row["findings_json"], []),
+    } for row in conn.execute(
+        "SELECT domain, spf_json, dmarc_json, dkim_json, findings_json FROM domain_email_auth"
+        " WHERE run_id = ? ORDER BY domain", (run["id"],))]
+    return jsonify({"run_id": run["id"], "domains": domains})
+
+
 @api.get("/devices")
 def devices_list():
     """Every host of a run as a device: its type, product, services and worst risk.

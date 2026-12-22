@@ -91,6 +91,8 @@ class Correlation:
     # view of the scan's own addresses, keyed by IP.
     neighbours: list[dict] = field(default_factory=list)
     shodan: dict[str, dict] = field(default_factory=dict)
+    # domain -> SPF, DKIM, DMARC result (scan/email_auth.py), from the scan's sidecar.
+    email_auth: dict[str, dict] = field(default_factory=dict)
     # Raw component evidence from the scan (scan/evidence.py, scan/deep.py),
     # and "host|port" -> screenshot path relative to the run's evidence dir.
     components: list[dict] = field(default_factory=list)
@@ -162,6 +164,7 @@ def load(raw: dict | str | Path) -> Correlation:
         ptr_resolved_hosts=raw.get("ptr_resolved_hosts") or [],
         neighbours=raw.get("neighbours") or [],
         shodan=raw.get("shodan") or {},
+        email_auth=raw.get("email_auth") or {},
         components=raw.get("components") or [],
         screenshots=raw.get("screenshots") or {},
         found_by=raw.get("found_by") or {},

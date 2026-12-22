@@ -448,6 +448,8 @@ def _store_correlation(conn: sqlite3.Connection, project_id: int, run_id: int,
         store.insert_run_collectors(conn, run_id, collectors)
     if corr and corr.open_ports:
         store.insert_open_ports(conn, run_id, corr.open_ports)
+    if corr and corr.email_auth:
+        store.insert_email_auth(conn, run_id, corr.email_auth)
 
 
 def ingest(conn: sqlite3.Connection, cfg: Config, path: Path | str, *,

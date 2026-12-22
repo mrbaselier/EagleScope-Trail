@@ -334,6 +334,7 @@ class ScanOptions:
     wayback: bool = False
     # DNS TXT and MX records of the typed domains, read for cloud services.
     saas_dns: bool = False
+    email_auth: bool = False
     # ACTIVE, opt-in. Names built from known ones (dev-api, api-old), tried as
     # DNS queries under each typed domain, rate-limited. Like brute force.
     permutations: bool = False
@@ -364,6 +365,7 @@ class ScanOptions:
             "screenshots": self.screenshots,
             "wayback": self.wayback,
             "saas_dns": self.saas_dns,
+            "email_auth": self.email_auth,
             "permutations": self.permutations,
             "brute_force": self.brute_force,
             "brute_rate": self.brute_rate,
@@ -464,6 +466,7 @@ def parse(payload: dict, *, wordlist_path: str = "") -> ScanOptions:
         screenshots=bool(payload.get("screenshots", False)),
         wayback=bool(payload.get("wayback", False)),
         saas_dns=bool(payload.get("saas_dns", False)),
+        email_auth=bool(payload.get("email_auth", False)),
         permutations=bool(payload.get("permutations", False)),
         brute_force=brute,
         brute_wordlist=wordlist_path if brute else "",

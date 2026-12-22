@@ -424,6 +424,28 @@ function Breakdown({ data, total, labeller, onPick }) {
 
 // ── Endpoints grid ──────────────────────────────────────────────────────────
 
+// The SPF, DKIM and DMARC summary of a domain, as chips for its row in the grouped view.
+export function emailChips(entry) {
+  if (!entry) return [];
+  const chips = [];
+  const spf = entry.spf;
+  if (!spf) chips.push({ label: 'SPF missing', state: 'bad' });
+  else if (spf.all === '+') chips.push({ label: 'SPF open (+all)', state: 'bad' });
+  else if (spf.all === '-') chips.push({ label: 'SPF strict (-all)', state: 'good' });
+  else if (spf.all === '~') chips.push({ label: 'SPF soft (~all)', state: 'info' });
+  else chips.push({ label: 'SPF neutral', state: 'warn' });
+  const dmarc = entry.dmarc;
+  if (!dmarc) chips.push({ label: 'DMARC missing', state: 'bad' });
+  else if (dmarc.policy === 'reject') chips.push({ label: 'DMARC reject', state: 'good' });
+  else if (dmarc.policy === 'quarantine') chips.push({ label: 'DMARC quarantine', state: 'info' });
+  else chips.push({ label: 'DMARC monitor only', state: 'warn' });
+  const selectors = (entry.dkim && entry.dkim.selectors) || [];
+  chips.push(selectors.length
+    ? { label: `DKIM found (${selectors.join(', ')})`, state: 'good' }
+    : { label: 'DKIM not seen', state: 'neutral' });
+  return chips;
+}
+
 export function EndpointsView({ run, project, catalog, state, onState, extraFilters,
                                onSaveColumnsDefault }) {
   const [result, setResult] = useState(null);
@@ -438,6 +460,21 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
   const [legendOpen, setLegendOpen] = useState(false);
   // Group the rows by the domain they belong to (a domain row expands to its hosts).
   const [byDomain, setByDomain] = useState(false);
+  // SPF, DKIM and DMARC per typed domain, shown on the domain rows when grouping is on.
+  const [emailByDomain, setEmailByDomain] = useState({});
+  useEffect(() => {
+    if (!byDomain) return undefined;
+    let cancelled = false;
+    store.emailAuth(run, project)
+      .then((res) => {
+        if (cancelled) return;
+        const map = {};
+        for (const entry of res.domains || []) map[entry.domain] = entry;
+        setEmailByDomain(map);
+      })
+      .catch(() => !cancelled && setEmailByDomain({}));
+    return () => { cancelled = true; };
+  }, [run, project, byDomain]);
   const [products, setProducts] = useState([]);
   const [barFocus, setBarFocus] = useState(false);
   const [suggestIndex, setSuggestIndex] = useState(-1);
@@ -870,7 +907,8 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
           onFilter=${setFilter}
           onRow=${(row) => setDrawerKey(row.endpoint_key)} scrollRef=${gridWrapRef}
           selected=${picked} onPick=${togglePick} onPickAll=${pickAll}
-          disabledNames=${disabled.names} groupBy=${byDomain ? 'registrable_domain' : null} />` : null}
+          disabledNames=${disabled.names} groupBy=${byDomain ? 'registrable_domain' : null}
+          groupChips=${byDomain ? (name) => emailChips(emailByDomain[name]) : null} />` : null}
 
         ${result ? html`<div class="pager">
           <span class="muted">

@@ -173,6 +173,11 @@ export const store = {
     return jpost('/api/endpoints/recheck', { project, run, endpoints, techniques });
   },
 
+  async emailAuth(run, project) {
+    if (SNAP) return { domains: [] };
+    return jget(`/api/email-auth${qs({ run, project })}`);
+  },
+
   async products(run, project) {
     if (SNAP) return { products: [] };
     return jget(`/api/endpoints/products${qs({ run, project })}`);

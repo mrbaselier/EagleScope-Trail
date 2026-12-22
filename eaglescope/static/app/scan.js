@@ -76,7 +76,7 @@ export const SCAN_PRESETS = [
     id: 'standard', label: 'Standard',
     summary: 'One ordinary web request and one TLS handshake per endpoint. Nothing else.',
     values: { shodanInternetdb: false, deepFingerprint: false, screenshots: false,
-      wayback: false, saasDns: false, permutations: false },
+      wayback: false, saasDns: false, permutations: false, emailAuth: false },
     targets: 'One web request and one TLS handshake per endpoint.',
     thirdParty: 'None.',
   },
@@ -84,7 +84,7 @@ export const SCAN_PRESETS = [
     id: 'thorough', label: 'Thorough',
     summary: 'Standard, plus a lookup of what Shodan has already recorded about your addresses.',
     values: { shodanInternetdb: true, deepFingerprint: false, screenshots: false,
-      wayback: false, saasDns: false, permutations: false },
+      wayback: false, saasDns: false, permutations: false, emailAuth: false },
     targets: 'The same as Standard. The targets get no extra requests.',
     thirdParty: 'Your addresses are sent to Shodan (internetdb.shodan.io).',
   },
@@ -92,29 +92,29 @@ export const SCAN_PRESETS = [
     id: 'deep', label: 'Deep',
     summary: 'Thorough, plus published version files and a screenshot of each live page.',
     values: { shodanInternetdb: true, deepFingerprint: true, screenshots: true,
-      wayback: false, saasDns: false, permutations: false },
+      wayback: false, saasDns: false, permutations: false, emailAuth: false },
     targets: 'A few GET requests per live endpoint for version files, and one headless browser visit each.',
     thirdParty: 'Shodan, as in Thorough. Scripts on the pages load from their own servers.',
   },
   {
     id: 'all-in', label: 'All-in',
-    summary: 'Every source except brute force: Deep, plus Wayback, cloud services from DNS and name permutations.',
+    summary: 'Every source except brute force: Deep, plus Wayback, cloud services from DNS, email records and name permutations.',
     values: { shodanInternetdb: true, deepFingerprint: true, screenshots: true,
-      wayback: true, saasDns: true, permutations: true },
-    targets: 'Deep, plus up to 2,000 DNS queries per domain for built names (dev-api, api-old). Brute force is never included.',
+      wayback: true, saasDns: true, permutations: true, emailAuth: true },
+    targets: 'Deep, plus DNS queries to your domains\' name servers for email records and up to 2,000 built names per domain (dev-api, api-old). Brute force is never included.',
     thirdParty: 'Shodan, the Internet Archive (Wayback) and the scripts on the pages. Cloud services are read from DNS only.',
   },
 ];
 
-const PRESET_KEYS = ['shodanInternetdb', 'deepFingerprint', 'screenshots', 'wayback', 'saasDns', 'permutations'];
+const PRESET_KEYS = ['shodanInternetdb', 'deepFingerprint', 'screenshots', 'wayback', 'saasDns', 'permutations', 'emailAuth'];
 
 export function presetFor(values) {
   return SCAN_PRESETS.find((p) => PRESET_KEYS.every((k) => Boolean(p.values[k]) === Boolean(values[k])))
     || null;
 }
 
-function ScanPresets({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations, onChoose }) {
-  const current = presetFor({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations });
+function ScanPresets({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations, emailAuth, onChoose }) {
+  const current = presetFor({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations, emailAuth });
   return html`<div style="margin-top:var(--space-3)">
     <div class="subtle" style="margin-bottom:6px">How much to ask of the targets</div>
     <div role="radiogroup" aria-label="Scan level" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)">
@@ -183,6 +183,7 @@ export function ScanPanel({ project, onIngested, embedded }) {
   const [wayback, setWayback] = useState(false);
   const [saasDns, setSaasDns] = useState(false);
   const [permutations, setPermutations] = useState(false);
+  const [emailAuth, setEmailAuth] = useState(false);
   const [deepFingerprint, setDeepFingerprint] = useState(false);
   const [screenshots, setScreenshots] = useState(false);
   // Manual brute force: never in a preset, never on by default.
@@ -279,6 +280,7 @@ export function ScanPanel({ project, onIngested, embedded }) {
     shodan_internetdb: shodanInternetdb,
     wayback,
     saas_dns: saasDns,
+    email_auth: emailAuth,
     permutations,
     deep_fingerprint: deepFingerprint,
     screenshots,
@@ -455,6 +457,7 @@ export function ScanPanel({ project, onIngested, embedded }) {
 
       <${ScanPresets} shodanInternetdb=${shodanInternetdb} deepFingerprint=${deepFingerprint}
         screenshots=${screenshots} wayback=${wayback} saasDns=${saasDns} permutations=${permutations}
+        emailAuth=${emailAuth}
         onChoose=${(values) => {
           setShodanInternetdb(values.shodanInternetdb);
           setDeepFingerprint(values.deepFingerprint);
@@ -462,6 +465,7 @@ export function ScanPanel({ project, onIngested, embedded }) {
           setWayback(values.wayback);
           setSaasDns(values.saasDns);
           setPermutations(values.permutations);
+          setEmailAuth(values.emailAuth);
         }} />
 
       ${!hasNonDomainTargets || domainCount ? html`<div style="margin-top:var(--space-3)">
@@ -526,6 +530,19 @@ export function ScanPanel({ project, onIngested, embedded }) {
           ${saasDns
             ? 'On. The TXT and MX records of your domains are read for services such as Microsoft 365, Google Workspace or Mailchimp. A record shows a service was set up for the domain, not that it is still in use.'
             : 'Off. When on, reads the TXT and MX records of your domains to see which cloud services they name.'}
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-3)">
+        <label class="facet-row" style="width:auto">
+          <input type="checkbox" checked=${emailAuth}
+            onChange=${(e) => setEmailAuth(e.target.checked)} />
+          <span class="label">Email records: SPF, DKIM and DMARC (DNS only, opt-in)</span>
+        </label>
+        <div class="subtle" style="margin-left:22px">
+          ${emailAuth
+            ? 'On. Reads the mail-authentication records of each typed domain: whether mail may be sent as the domain (SPF), whether it is signed (DKIM, under common selectors only) and what a receiver does with forged mail (DMARC). The lookups go to the domain\'s own name servers. No mail server is contacted.'
+            : 'Off. When on, reads the SPF, DKIM and DMARC records of each typed domain. The lookups go to the domain\'s own name servers.'}
         </div>
       </div>
 

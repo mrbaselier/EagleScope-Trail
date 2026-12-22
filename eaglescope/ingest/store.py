@@ -493,6 +493,17 @@ def insert_cert_observations(conn: sqlite3.Connection, run_id: int,
     return len(rows)
 
 
+def insert_email_auth(conn: sqlite3.Connection, run_id: int, results: dict[str, dict]) -> int:
+    """One row per typed domain: its SPF, DKIM and DMARC result from the scan."""
+    rows = [(run_id, domain.lower(), json.dumps(result.get("spf")), json.dumps(result.get("dmarc")),
+             json.dumps(result.get("dkim") or {}), json.dumps(result.get("findings") or []))
+            for domain, result in results.items()]
+    conn.executemany(
+        "INSERT OR REPLACE INTO domain_email_auth (run_id, domain, spf_json, dmarc_json, dkim_json,"
+        " findings_json) VALUES (?, ?, ?, ?, ?, ?)", rows)
+    return len(rows)
+
+
 def insert_open_ports(conn: sqlite3.Connection, run_id: int, records: list[dict]) -> int:
     """Every open host:port the port scan found in this run, web or not."""
     rows = []

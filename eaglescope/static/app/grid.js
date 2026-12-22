@@ -162,7 +162,7 @@ export function groupRowsBy(rows, key) {
 }
 
 export function DataGrid({ columns, rows, sort, filters, facets, onSort, onFilter, onRow,
-                          scrollRef, selected, onPick, onPickAll, disabledNames, groupBy }) {
+                          scrollRef, selected, onPick, onPickAll, disabledNames, groupBy, groupChips }) {
   const [showFilters, setShowFilters] = useState(true);
   // Groups the person has opened. Collapsed by default, so a domain with many
   // subdomains reads as one line until it is expanded.
@@ -244,6 +244,8 @@ export function DataGrid({ columns, rows, sort, filters, facets, onSort, onFilte
                   ${group.rows.length} ${group.rows.length === 1 ? 'host' : 'hosts'}
                   ${'risk_score' in group.rows[0] ? ` · worst risk ${worst}` : ''}
                 </span>
+                ${groupChips ? groupChips(group.name).map((chip) => html`
+                  <span class="chip" data-state=${chip.state} style="margin-left:6px">${chip.label}</span>`) : null}
               </td>
             </tr>
             ${open ? group.rows.map((row) => renderRow(row)) : null}

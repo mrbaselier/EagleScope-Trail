@@ -282,14 +282,14 @@ scan box in the first-run screen.
    | **Standard** | Nothing | One ordinary web request and one TLS handshake per endpoint | None |
    | **Thorough** | Shodan InternetDB lookup | The same as Standard | Your addresses go to Shodan |
    | **Deep** | Version-file fingerprint and a page screenshot | A few GET requests per live endpoint, and one headless browser visit each | Shodan, and the pages' own scripts |
-   | **All-in** | Everything in Deep, plus the three discovery sources in step 3a (Wayback Machine, cloud services from DNS records, names built from known ones) | Deep, plus up to 2,000 DNS queries per domain for built names | Shodan, the Internet Archive, and the pages' own scripts. Brute force is never included |
+   | **All-in** | Everything in Deep, plus the four discovery sources in step 3a (Wayback Machine, cloud services from DNS records, email records, names built from known ones) | Deep, plus up to 2,000 DNS queries per domain for built names | Shodan, the Internet Archive, and the pages' own scripts. Brute force is never included |
 
    Standard is not passive: the web request and the TLS handshake are active,
    and every scan makes them. The preflight summary lists each step. The checkboxes under the levels show the same
    settings. A set of checkboxes that matches no level is shown as **Custom**.
    Standard, Thorough and Deep leave the three discovery sources in step 3a of the pipeline
-   (Wayback Machine, cloud services from DNS records, names built from known ones) off. All-in turns them
-   on. Brute force is never part of a level.
+   (Wayback Machine, cloud services from DNS records, email records, names built from known ones) off. All-in
+   turns them on. Brute force is never part of a level.
 5. Leave **Find subdomains first** ticked to enumerate passive sources, or
    untick it to probe only what you typed.
 6. Tick the authorisation box.
@@ -398,6 +398,14 @@ The pipeline lives in `eaglescope/scan/runner.py` and `eaglescope/scan/options.p
      they name, such as Microsoft 365, Google Workspace or Mailchimp. A record shows
      that a service was set up for the domain, not that it is still in use. The
      result is kept with the scan and adds no hosts.
+   - **Email records: SPF, DKIM and DMARC** (**DNS only, opt-in**; off by default; part of **All-in**).
+     Reads each typed domain's sender policy (SPF), its DMARC policy, and its DKIM key. DKIM is looked up under
+     22 common selectors (`google`, `selector1`, `default`, and others), so a key under a private selector is not
+     seen; that absence is reported as *not seen*, not as a fault. The lookups go to the domain's own name servers.
+     No mail server is contacted. The result is a summary per domain, shown on its row in **Asset Overview** when
+     **Group by domain** is on, and it does not change any score. Findings: no SPF or DMARC record, an SPF that accepts
+     any sender (`+all`), an SPF over 10 lookups, a DMARC that only monitors (`p=none`), a DMARC that covers only
+     part of the mail (`pct`), and a DMARC policy that is not valid.
    - **Names built from known ones** (**ACTIVE, opt-in**; off by default). Builds
      names from the labels already known under each domain (`dev-api`, `api-old`)
      and tries them as DNS queries to the domain's own name servers, at 25 a
@@ -1193,7 +1201,7 @@ README has examples. Without Docker (development), run `eaglescope` directly aft
 
 ```text
 eaglescope init | doctor | config | validate
-eaglescope scan TARGET... --project NAME --authorised [--profile web|common|wide|devices] [--no-subfinder] [--no-neighbour-ptr] [--shodan-internetdb] [--wayback] [--saas-dns] [--permutations] [--deep-fingerprint] [--screenshots] [--brute-force WORDLIST [--brute-rate N]]
+eaglescope scan TARGET... --project NAME --authorised [--profile web|common|wide|devices] [--no-subfinder] [--no-neighbour-ptr] [--shodan-internetdb] [--wayback] [--saas-dns] [--email-auth] [--permutations] [--deep-fingerprint] [--screenshots] [--brute-force WORDLIST [--brute-rate N]]
 eaglescope ingest FILE --project NAME [--label L] [--kind baseline|weekly|monthly|adhoc]
 eaglescope watch FOLDER
 eaglescope serve [--host H] [--port P]
@@ -1601,6 +1609,13 @@ plain words**, and **explaining a rule in plain words**.
   applied. **Undo the question** puts back the previous filter.
 - **Explaining a rule.** In **Risk**, open a rule and press **Explain in plain words**. The text is a
   plain reading of the rule and does not change the score.
+- **Validate finding.** In the drawer of a host, the **Validate finding** tab appears only while the AI assistant
+  is on, between Overview and Why this score. Press **Explain this score** to get a plain explanation of the score
+  and the commands that check it yourself. The AI is asked only then, and the call counts toward the daily limit.
+  It receives the names and points of the checks, the port, the status code, the response class and the technology
+  names. It does **not** receive the host name, its address, the page title or any response content. The
+  **What was sent** panel shows exactly what went. The commands come from a fixed, reviewed list and only read
+  (`curl -sI`, `openssl s_client`, `dig`, `nc -vz`). The AI never writes a command.
 - **What comes back is checked, not trusted.** A draft goes through the gate, and any classification
   block is removed, so a draft cannot name a CVE. A question's filter goes through the grid's own
   compilers. An explanation is shown as text and changes nothing.

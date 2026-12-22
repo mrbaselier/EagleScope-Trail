@@ -144,6 +144,9 @@ has the rules in full.
   receives the domains, so the preflight says so. Only names that still resolve are probed.
 - **Cloud services from DNS records.** Reads the TXT and MX records of your domains and reports the cloud
   services they name, such as Microsoft 365 or Google Workspace. DNS only, and no hosts are added.
+- **Email records: SPF, DKIM and DMARC.** Reads each typed domain's sender policy, DMARC policy and common DKIM
+  keys, and reports what is missing or weak. DNS only, against the domains' own name servers. Shown on the domain
+  rows of Asset Overview. Part of All-in.
 - **Names built from known ones.** Tries names such as `dev-api` and `api-old` under your domains, at a fixed
   rate, as DNS queries to the domains' own name servers. Active, like brute force.
 

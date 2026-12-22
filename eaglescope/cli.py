@@ -341,6 +341,7 @@ def cmd_scan(args) -> int:
         "shodan_internetdb": bool(args.shodan_internetdb),
         "wayback": bool(args.wayback),
         "saas_dns": bool(args.saas_dns),
+        "email_auth": bool(args.email_auth),
         "permutations": bool(args.permutations),
         "deep_fingerprint": bool(args.deep_fingerprint),
         "screenshots": bool(args.screenshots),
@@ -1084,6 +1085,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--saas-dns", action="store_true",
                     help="read TXT and MX records of your domains for the cloud services they name "
                          "(DNS only)")
+    sp.add_argument("--email-auth", action="store_true",
+                    help="read the SPF, DKIM and DMARC records of your domains (DNS only; the "
+                         "lookups go to the domains' own name servers)")
     sp.add_argument("--permutations", action="store_true",
                     help="try names built from known ones (dev-api, api-old) under your domains "
                          "(ACTIVE: DNS queries to the domains' name servers, rate-limited)")

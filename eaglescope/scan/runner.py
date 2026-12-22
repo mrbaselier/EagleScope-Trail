@@ -34,7 +34,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from eaglescope.scan import deep, disabled, discovery, evidence, retry, tools
+from eaglescope.scan import deep, disabled, discovery, email_auth, evidence, retry, tools
 from eaglescope.scan import options as opts
 
 # Bounded retry applied to each transient, per-tool subprocess call
@@ -256,6 +256,8 @@ class ScanRun:
         self._shodan: dict[str, dict] = {}
         # Cloud services each typed domain's TXT and MX records name, keyed by domain.
         self._saas: dict[str, list[str]] = {}
+        # domain -> SPF, DKIM and DMARC result (scan/email_auth.py)
+        self._email: dict[str, dict] = {}
         # Evidence from what the endpoints returned (scan/evidence.py), and the
         # opt-in active checks (scan/deep.py). Each is written into the sidecar.
         self._components: list[dict] = []
@@ -273,7 +275,8 @@ class ScanRun:
         self._discovery: dict[str, dict] = {
             name: {"ran": False, "skip_reason": "turned off for this scan",
                    "inputs": 0, "outputs": 0}
-            for name in ("neighbour_ptr", "shodan_internetdb", "wayback", "saas_dns", "permutations")
+            for name in ("neighbour_ptr", "shodan_internetdb", "wayback", "saas_dns", "email_auth",
+                         "permutations")
         }
         self._cancelled = threading.Event()
         # A SET, not a single slot: enumeration runs several subfinder processes at
@@ -566,6 +569,8 @@ class ScanRun:
             found |= self._wayback_names(directory)
         if self.options.domains and self.options.saas_dns:
             self._saas_footprint(directory)
+        if self.options.domains and self.options.email_auth:
+            self._email_auth(directory)
         if self.options.domains and self.options.permutations:
             found |= self._permutations(directory, domain_hosts)
         return sorted(found)
@@ -710,6 +715,37 @@ class ScanRun:
         if dropped:
             self.progress.note(f"  {dropped} archived name(s) no longer resolve and were not probed")
         return kept
+
+    def _email_auth(self, directory: Path) -> None:
+        """OPT-IN, DNS ONLY: the SPF, DKIM and DMARC records of each typed domain. The queries
+        go to the domain's own name servers. Nothing connects to a web or mail server."""
+        status = self._discovery["email_auth"]
+        status["skip_reason"] = ""
+        binary = tools.find("dnsx")
+        domains = list(self.options.domains)
+        if not binary:
+            status.update(ran=True, skip_reason="dnsx is not installed here")
+            self.progress.note("! the email check needs dnsx, which is not installed here")
+            return
+        self._emit("enumerating", f"Reading SPF, DKIM and DMARC records of {len(domains)} domain(s)")
+        names = sorted({name for domain in domains for name in email_auth.query_names(domain)})
+        path = directory / "email_names.txt"
+        path.write_text("\n".join(names) + "\n", encoding="utf-8")
+        answers: dict[str, list[str]] = {}
+        try:
+            for line in self._stream(opts.dnsx_records_argv(binary, input_path=str(path))):
+                record = _json_record(line) or {}
+                name = discovery.normalise_name(record.get("host", ""))
+                if name:
+                    answers[name] = [str(t) for t in (record.get("txt") or [])]
+        except ScanError as exc:
+            self.progress.note_failure(tool="dnsx", target="SPF, DKIM and DMARC records", attempts=1,
+                                       error=str(exc))
+        for domain in domains:
+            domain_answers = {name: answers[name] for name in email_auth.query_names(domain)
+                              if name in answers}
+            self._email[domain.lower()] = email_auth.build(domain, domain_answers)
+        status.update(ran=True, inputs=len(domains), outputs=len(self._email))
 
     def _saas_footprint(self, directory: Path) -> None:
         """OPT-IN, DNS ONLY: the TXT and MX records of each typed domain, read for the
@@ -1154,6 +1190,7 @@ class ScanRun:
         sidecar["neighbours"] = list(self._neighbours)
         sidecar["shodan"] = dict(self._shodan)
         sidecar["saas"] = dict(self._saas)
+        sidecar["email_auth"] = dict(self._email)
         sidecar["collectors"]["evidence"] = self._evidence_status
         sidecar["collectors"]["deep_fingerprint"] = self._deep_status
         sidecar["components"] = list(self._components)

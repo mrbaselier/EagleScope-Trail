@@ -18,6 +18,8 @@ const html = htm.bind(h);
 
 const TABS = [
   ['overview', 'Overview'],
+  // Only when the AI assistant is on (Pro). See Drawer below.
+  ['validate', 'Validate finding'],
   ['score', 'Why this score'],
   ['dns', 'DNS & edge'],
   ['tech', 'Technology'],
@@ -43,6 +45,14 @@ export function Drawer({ endpointKey, run, project, onClose }) {
   const [data, setData] = useState(null);
   const [tab, setTab] = useState('overview');
   const [error, setError] = useState(null);
+  // The Validate finding tab needs the AI assistant on. The browser asks once per drawer.
+  const [aiOn, setAiOn] = useState(false);
+  useEffect(() => {
+    if (!edition.pro) return;
+    edition.pro.proApi.aiStatus().then((d) => setAiOn(!!d.enabled)).catch(() => setAiOn(false));
+  }, []);
+  const tabs = TABS.filter(([id]) => id !== 'validate' || (aiOn && edition.pro));
+  useEffect(() => { if (tab === 'validate' && !(aiOn && edition.pro)) setTab('overview'); }, [aiOn, tab]);
 
   const reload = () => store.endpoint(endpointKey, run, project)
     .then(setData)
@@ -115,7 +125,7 @@ export function Drawer({ endpointKey, run, project, onClose }) {
       </div>
 
       <div class="drawer-tabs">
-        ${TABS.map(([id, label]) => html`
+        ${tabs.map(([id, label]) => html`
           <button class="tab" aria-current=${tab === id ? 'page' : null}
             onClick=${() => setTab(id)}>${label}</button>`)}
       </div>
@@ -126,6 +136,8 @@ export function Drawer({ endpointKey, run, project, onClose }) {
         ${!data && !error && html`<div class="loading">Loading…</div>`}
         <${Boundary} resetKey=${tab} label="This tab" onGiveUp=${onClose}>
         ${ep && tab === 'overview' && html`<${Overview} ep=${ep} hostState=${hostState} />`}
+        ${ep && tab === 'validate' && html`<${ValidateTab} endpointKey=${endpointKey}
+          run=${run} project=${project} />`}
         ${ep && tab === 'score' && html`<${ScoreTrace}
           endpointKey=${endpointKey} run=${run} project=${project} />`}
         ${ep && tab === 'dns' && html`<${Dns} ep=${ep} lists=${lists} />`}
@@ -139,6 +151,54 @@ export function Drawer({ endpointKey, run, project, onClose }) {
         <//>
       </div>
     </div>
+  </div>`;
+}
+
+// Validate finding: an AI explanation of the score, and read-only commands to check it. The AI
+// is asked only when the person presses the button. What it receives is shown under the answer.
+function ValidateTab({ endpointKey, run, project }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => { setResult(null); setError(null); }, [endpointKey, run, project]);
+
+  const ask = () => {
+    setBusy(true);
+    setError(null);
+    edition.pro.proApi.validateScore(endpointKey, run, project)
+      .then((d) => (d.error ? setError(d.error) : setResult(d)))
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+
+  return html`<div>
+    <p class="subtle" style="margin-top:0">
+      A plain-language explanation of this score, and the commands to check it yourself.
+      The AI is asked only when you press the button.
+    </p>
+    ${!result ? html`<button class="btn btn-primary" disabled=${busy} onClick=${ask}>
+      ${busy ? 'Asking…' : 'Explain this score'}</button>` : null}
+    ${error ? html`<div class="banner error" style="margin-top:var(--space-3)">${error}</div>` : null}
+    ${result ? html`<div>
+      <p style="white-space:pre-wrap;margin-top:var(--space-3)">${result.text}</p>
+      <h4 style="margin:var(--space-4) 0 4px">Check it yourself</h4>
+      <p class="subtle" style="margin-top:0">
+        Run these on your own machine. Each one only reads; none changes anything on the target.
+      </p>
+      <ul style="padding-left:18px">
+        ${result.commands.map((c) => html`<li style="margin-bottom:var(--space-2)">
+          <div>${c.label}</div>
+          <pre style="white-space:pre-wrap;word-break:break-all"><code>${c.command}</code></pre>
+        </li>`)}
+      </ul>
+      <details style="margin-top:var(--space-3)">
+        <summary>What was sent to ${result.provider} (${result.model})</summary>
+        <pre style="white-space:pre-wrap">${JSON.stringify(result.sent, null, 2)}</pre>
+        <p class="subtle">Not sent: the host name, its address, the page title, and any response content.</p>
+      </details>
+      <button class="btn btn-quiet" style="margin-top:var(--space-3)" onClick=${() => setResult(null)}>
+        Clear</button>
+    </div>` : null}
   </div>`;
 }
 

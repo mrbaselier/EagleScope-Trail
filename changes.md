@@ -3,6 +3,18 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (email records, Validate finding)
+
+- **Email records (SPF, DKIM, DMARC).** New opt-in discovery step, part of **All-in**. Reads each typed domain's SPF
+  and DMARC records and looks for DKIM under 22 common selectors. The lookups go to the domains' own name servers.
+  Results are stored per run (migration 043, `domain_email_auth`), served by `GET /api/email-auth`, and shown as
+  chips on each domain row in Asset Overview when grouping is on. The check does not change any score.
+  Re-run the scan to see it; older runs have no result.
+- **Validate finding (Pro, AI).** A new drawer tab between Overview and Why this score, shown only while the AI
+  assistant is on. The explanation is asked only on request. The AI receives check names, points, the port, the
+  status code, the response class and technology names, never the host, address, title or response content. The
+  verification commands come from a fixed read-only list.
+
 ## 2026-12-22 (menu order, grouping by domain)
 
 - The sidebar lists **Scanning** directly after Overview, above EASM.
