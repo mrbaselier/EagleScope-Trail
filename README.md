@@ -138,6 +138,17 @@ upload a wordlist, and set the rate; the preflight shows the extra DNS traffic b
 the domains you typed are guessed, and each found name is marked as found by brute force. The manual
 has the rules in full.
 
+## Three more sources, each opt-in
+
+- **Wayback Machine, old URLs.** Reads the URLs the Internet Archive stored under your domains. The archive
+  receives the domains, so the preflight says so. Only names that still resolve are probed.
+- **Cloud services from DNS records.** Reads the TXT and MX records of your domains and reports the cloud
+  services they name, such as Microsoft 365 or Google Workspace. DNS only, and no hosts are added.
+- **Names built from known ones.** Tries names such as `dev-api` and `api-old` under your domains, at a fixed
+  rate, as DNS queries to the domains' own name servers. Active, like brute force.
+
+None of them is part of a preset or a schedule. The manual, section 4, has the details.
+
 ## Command line
 
 The `eaglescope` command is installed inside the container, not on your computer. Run each command

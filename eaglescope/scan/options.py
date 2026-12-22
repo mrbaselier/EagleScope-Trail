@@ -328,6 +328,15 @@ class ScanOptions:
     # ACTIVE, opt-in. A headless-browser visit to each endpoint for a
     # screenshot of its start page. Needs a Chromium install.
     screenshots: bool = False
+    # Passive discovery of names the operator did not list. Each one is opt-in.
+    # wayback: the Internet Archive receives the typed domains (a third party);
+    # the target gets no request. Only names that still resolve are probed.
+    wayback: bool = False
+    # DNS TXT and MX records of the typed domains, read for cloud services.
+    saas_dns: bool = False
+    # ACTIVE, opt-in. Names built from known ones (dev-api, api-old), tried as
+    # DNS queries under each typed domain, rate-limited. Like brute force.
+    permutations: bool = False
     # MANUAL, ACTIVE, opt-in: DNS guesses from the operator's wordlist, against
     # the scan's own domains only (scan/bruteforce.py). Never in a preset or a
     # schedule. `brute_wordlist` is a server path the caller resolved, never one
@@ -353,6 +362,9 @@ class ScanOptions:
             "shodan_internetdb": self.shodan_internetdb,
             "deep_fingerprint": self.deep_fingerprint,
             "screenshots": self.screenshots,
+            "wayback": self.wayback,
+            "saas_dns": self.saas_dns,
+            "permutations": self.permutations,
             "brute_force": self.brute_force,
             "brute_rate": self.brute_rate,
             "authorised": self.authorised,
@@ -450,6 +462,9 @@ def parse(payload: dict, *, wordlist_path: str = "") -> ScanOptions:
         shodan_internetdb=bool(payload.get("shodan_internetdb", False)),
         deep_fingerprint=bool(payload.get("deep_fingerprint", False)),
         screenshots=bool(payload.get("screenshots", False)),
+        wayback=bool(payload.get("wayback", False)),
+        saas_dns=bool(payload.get("saas_dns", False)),
+        permutations=bool(payload.get("permutations", False)),
         brute_force=brute,
         brute_wordlist=wordlist_path if brute else "",
         brute_rate=brute_rate,
@@ -592,6 +607,13 @@ def dnsx_bruteforce_argv(binary: str, *, domain: str, wordlist: str, rate: int) 
     mode (tested against a wildcard zone; -wt and -wd do not remove them). The rate
     is a hard limit, never left to dnsx's default (unlimited)."""
     return [binary, "-d", domain, "-w", wordlist, "-rl", str(int(rate)), "-json", "-silent"]
+
+
+def dnsx_records_argv(binary: str, *, input_path: str) -> list[str]:
+    """TXT and MX records for a list of domains (one per line in `input_path`), as
+    JSON lines with `txt` and `mx` arrays. Read only to see which cloud services a
+    domain names in its verification and mail records. DNS queries only."""
+    return [binary, "-l", input_path, "-txt", "-mx", "-resp", "-j", "-silent", "-nc", "-duc"]
 
 
 def dnsx_resolve_argv(binary: str, *, input_path: str) -> list[str]:

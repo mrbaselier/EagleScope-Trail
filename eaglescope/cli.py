@@ -339,6 +339,9 @@ def cmd_scan(args) -> int:
         "subfinder": not args.no_subfinder,
         "neighbour_ptr": not args.no_neighbour_ptr,
         "shodan_internetdb": bool(args.shodan_internetdb),
+        "wayback": bool(args.wayback),
+        "saas_dns": bool(args.saas_dns),
+        "permutations": bool(args.permutations),
         "deep_fingerprint": bool(args.deep_fingerprint),
         "screenshots": bool(args.screenshots),
         "authorised": args.authorised,
@@ -1075,6 +1078,15 @@ def build_parser() -> argparse.ArgumentParser:
                     help="skip the reverse-DNS check of addresses next to yours")
     sp.add_argument("--shodan-internetdb", action="store_true",
                     help="ask Shodan InternetDB about your addresses (sends them to Shodan)")
+    sp.add_argument("--wayback", action="store_true",
+                    help="read old URLs under your domains from the Internet Archive "
+                         "(sends the domains to archive.org; probes only names that still resolve)")
+    sp.add_argument("--saas-dns", action="store_true",
+                    help="read TXT and MX records of your domains for the cloud services they name "
+                         "(DNS only)")
+    sp.add_argument("--permutations", action="store_true",
+                    help="try names built from known ones (dev-api, api-old) under your domains "
+                         "(ACTIVE: DNS queries to the domains' name servers, rate-limited)")
     sp.add_argument("--deep-fingerprint", action="store_true",
                     help="ACTIVE: GET a few published version files on each live endpoint")
     sp.add_argument("--screenshots", action="store_true",

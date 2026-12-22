@@ -10,6 +10,7 @@ from __future__ import annotations
 import ipaddress
 from typing import Any
 
+from eaglescope.scan import discovery as disc
 from eaglescope.scan import options as opts
 from eaglescope.scan.options import parse, resolve_profile
 
@@ -52,6 +53,28 @@ def build(payload: dict, *, wordlist_path: str = "") -> dict[str, Any]:
                       f"{len(options.domains)} domain(s), at {options.brute_rate} "
                       "queries a second. Wildcard zones are filtered out. Only the "
                       "domains you typed are guessed, never addresses or found names.",
+        })
+    if options.wayback and options.domains:
+        steps.append({
+            "name": "Wayback Machine (old URLs)", "touches_targets": False,
+            "third_party": "The Internet Archive (web.archive.org) receives each of your domains.",
+            "detail": f"Reads the URLs the archive stored under {len(options.domains)} domain(s). "
+                      "Only names that still resolve are probed. Targets get no request.",
+        })
+    if options.saas_dns and options.domains:
+        steps.append({
+            "name": "Cloud services from DNS records", "touches_targets": False,
+            "third_party": None,
+            "detail": f"Reads the TXT and MX records of {len(options.domains)} domain(s) to see "
+                      "which cloud services they name. DNS lookups only.",
+        })
+    if options.permutations and options.domains:
+        steps.append({
+            "name": "Name permutations (manual)", "touches_targets": True,
+            "third_party": "The domain's own name servers receive each guessed name.",
+            "detail": f"Tries up to {disc.PERMUTATION_LIMIT} names per domain, built from "
+                      f"known names (dev-api, api-old). {len(options.domains)} domain(s) at "
+                      f"{disc.PERMUTATION_RATE} queries a second. Wildcard zones are filtered out.",
         })
     if options.neighbour_ptr and addresses:
         steps.append({

@@ -3,6 +3,21 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (three more discovery sources)
+
+- New, opt-in discovery sources in the scan form, the command line and the preflight plan:
+  - **Wayback Machine, old URLs.** Reads the URLs the Internet Archive stored under each typed domain.
+    The archive receives the domain, so the plan says so. Only names under the domain that still
+    resolve (an address or a CNAME) are probed.
+  - **Cloud services from DNS records.** Reads TXT and MX records of the typed domains and reports the
+    services they name (Microsoft 365, Google Workspace, Mailchimp and others). DNS only. The result is
+    kept per domain in the scan record; no hosts are added.
+  - **Names built from known ones.** Tries names such as `dev-api` and `api-old` under each typed domain,
+    built from labels already known, at 25 queries a second, up to 2,000 names per domain. Active, like
+    brute force: the plan lists it, wildcard zones are filtered out, and only names under the domain are kept.
+- Brute force and the new permutations share one guessing routine, so both get the same wildcard handling.
+- The collectors record shows whether each new source ran, and how many names it returned.
+
 ## 2026-12-22 (AdvancedScan sold on the website)
 
 - AdvancedScan is sold on the website, not in the application. The **AdvancedScan** item under Security Scan

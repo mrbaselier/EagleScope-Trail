@@ -195,6 +195,8 @@ YOU_ENTERED = "you entered"
 NEIGHBOUR_PTR = "neighbour reverse DNS"
 SHODAN = "Shodan InternetDB"
 BRUTE_FORCE = "wordlist brute force"
+WAYBACK = "Wayback Machine"
+PERMUTATION = "name permutation"
 
 
 def _parse_subfinder_line(line: str) -> tuple[str, set[str]]:
@@ -252,6 +254,8 @@ class ScanRun:
         self._addresses: list[str] = []
         self._neighbours: list[dict] = []
         self._shodan: dict[str, dict] = {}
+        # Cloud services each typed domain's TXT and MX records name, keyed by domain.
+        self._saas: dict[str, list[str]] = {}
         # Evidence from what the endpoints returned (scan/evidence.py), and the
         # opt-in active checks (scan/deep.py). Each is written into the sidecar.
         self._components: list[dict] = []
@@ -269,7 +273,7 @@ class ScanRun:
         self._discovery: dict[str, dict] = {
             name: {"ran": False, "skip_reason": "turned off for this scan",
                    "inputs": 0, "outputs": 0}
-            for name in ("neighbour_ptr", "shodan_internetdb")
+            for name in ("neighbour_ptr", "shodan_internetdb", "wayback", "saas_dns", "permutations")
         }
         self._cancelled = threading.Event()
         # A SET, not a single slot: enumeration runs several subfinder processes at
@@ -558,6 +562,12 @@ class ScanRun:
             shodan_names = self._lookup_internetdb(known)
             self._tag(shodan_names, SHODAN)
             found |= shodan_names
+        if self.options.domains and self.options.wayback:
+            found |= self._wayback_names(directory)
+        if self.options.domains and self.options.saas_dns:
+            self._saas_footprint(directory)
+        if self.options.domains and self.options.permutations:
+            found |= self._permutations(directory, domain_hosts)
         return sorted(found)
 
     def _wildcard_addresses(self, binary: str, directory: Path, domain: str,
@@ -582,19 +592,43 @@ class ScanRun:
             words = bruteforce.load_wordlist(self.options.brute_wordlist)
         except bruteforce.WordlistError as exc:
             raise ScanError(f"brute force: {exc}") from None
+        return self._guess_names(
+            directory, dict.fromkeys(self.options.domains, words), title="brute force",
+            rate=self.options.brute_rate, stem="brute_words", tag=BRUTE_FORCE)
+
+    def _permutations(self, directory: Path, domain_hosts: list[str]) -> set[str]:
+        """OPT-IN, ACTIVE: names built from the labels already known under each typed
+        domain (dev-api, api-old, ...), tried as DNS queries at a fixed rate."""
+        status = self._discovery["permutations"]
+        status["skip_reason"] = ""
+        known = [h for h in domain_hosts if not _is_ip(h)]
+        words = {d: discovery.permutation_words(discovery.labels_under(d, known))
+                 for d in self.options.domains}
+        found = self._guess_names(
+            directory, words, title="name permutations", rate=discovery.PERMUTATION_RATE,
+            stem="permutations", tag=PERMUTATION)
+        status.update(ran=True, inputs=len(self.options.domains), outputs=len(found))
+        return found
+
+    def _guess_names(self, directory: Path, words_by_domain: dict[str, list[str]], *,
+                     title: str, rate: int, stem: str, tag: str) -> set[str]:
+        """Resolve guessed labels under each domain. Wildcard answers are dropped,
+        and every name kept is tagged `tag` (shown as "found by")."""
         binary = tools.find("dnsx")
         if not binary:
-            self.progress.note("! brute force needs dnsx, which is not installed here, "
+            self.progress.note(f"! {title} needs dnsx, which is not installed here, "
                                "so no names were guessed")
             return set()
-        path = directory / "brute_words.txt"
-        path.write_text("\n".join(words) + "\n", encoding="utf-8")
-        rate = self.options.brute_rate
         found: set[str] = set()
-        for index, domain in enumerate(self.options.domains):
+        for index, (domain, words) in enumerate(words_by_domain.items()):
+            if not words:
+                continue
             self._check_cancelled()
             self._emit("enumerating",
-                       f"Brute force: {len(words)} names under {domain} at {rate} a second")
+                       f"{title[:1].upper() + title[1:]}: {len(words)} names under {domain} "
+                       f"at {rate} a second")
+            path = directory / f"{stem}_{index}.txt"
+            path.write_text("\n".join(words) + "\n", encoding="utf-8")
             try:
                 wildcard = self._wildcard_addresses(binary, directory, domain, index)
                 if wildcard:
@@ -618,10 +652,90 @@ class ScanRun:
                 if dropped:
                     self.progress.note(f"  dropped {dropped} wildcard answers under {domain}")
             except ScanError as exc:
-                self.progress.note_failure(tool="dnsx", target=f"{domain} (brute force)",
+                self.progress.note_failure(tool="dnsx", target=f"{domain} ({title})",
                                            attempts=1, error=str(exc))
-        self._tag(found, BRUTE_FORCE)
+        self._tag(found, tag)
         return found
+
+    def _wayback_names(self, directory: Path) -> set[str]:
+        """OPT-IN, PASSIVE FOR THE TARGET: old URLs under each typed domain from the
+        Internet Archive. The archive receives the domain. A name is kept only if it
+        still has DNS (an address or a CNAME), so nothing dead is probed."""
+        status = self._discovery["wayback"]
+        status["skip_reason"] = ""
+        found: set[str] = set()
+        for domain in self.options.domains:
+            self._check_cancelled()
+            self._emit("enumerating", f"Wayback Machine: old URLs under {domain}")
+            try:
+                names, truncated = discovery.wayback_names(domain)
+            except discovery.DiscoveryError as exc:
+                self.progress.note_failure(tool="wayback", target=domain, attempts=1,
+                                           error=str(exc))
+                continue
+            if truncated:
+                self.progress.note(f"! the archive holds {discovery.WAYBACK_ROW_LIMIT} or more "
+                                   f"URLs under {domain}; the rest were not read")
+            found |= names
+        resolved = self._keep_resolving(directory, found, stem="wayback")
+        self._tag(resolved, WAYBACK)
+        status.update(ran=True, inputs=len(self.options.domains), outputs=len(resolved))
+        return resolved
+
+    def _keep_resolving(self, directory: Path, names: set[str], *, stem: str) -> set[str]:
+        """Names that still have DNS: an address, or a CNAME (which can dangle). DNS
+        queries only; the target receives nothing."""
+        names = sorted(n for n in names if not _is_ip(n))
+        binary = tools.find("dnsx")
+        if not names:
+            return set()
+        if not binary:
+            self.progress.note("! archived names could not be checked, because dnsx is not "
+                               "installed here, so none were probed")
+            return set()
+        path = directory / f"{stem}_resolve.txt"
+        path.write_text("\n".join(names) + "\n", encoding="utf-8")
+        kept: set[str] = set()
+        try:
+            for line in self._stream(opts.dnsx_resolve_argv(binary, input_path=str(path))):
+                record = _json_record(line) or {}
+                host = discovery.normalise_name(record.get("host", ""))
+                if host and (record.get("a") or record.get("aaaa") or record.get("cname")):
+                    kept.add(host)
+        except ScanError as exc:
+            self.progress.note_failure(tool="dnsx", target=f"{stem} names", attempts=1,
+                                       error=str(exc))
+            return set()
+        dropped = len(names) - len(kept)
+        if dropped:
+            self.progress.note(f"  {dropped} archived name(s) no longer resolve and were not probed")
+        return kept
+
+    def _saas_footprint(self, directory: Path) -> None:
+        """OPT-IN, DNS ONLY: the TXT and MX records of each typed domain, read for the
+        cloud services they name. Stored per domain; names are not added to the scan."""
+        status = self._discovery["saas_dns"]
+        status["skip_reason"] = ""
+        binary = tools.find("dnsx")
+        domains = list(self.options.domains)
+        if not binary:
+            status.update(ran=True, skip_reason="dnsx is not installed here")
+            self.progress.note("! the cloud-service check needs dnsx, which is not installed here")
+            return
+        self._emit("enumerating", f"Reading TXT and MX records of {len(domains)} domain(s)")
+        path = directory / "saas_domains.txt"
+        path.write_text("\n".join(domains) + "\n", encoding="utf-8")
+        try:
+            for line in self._stream(opts.dnsx_records_argv(binary, input_path=str(path))):
+                record = _json_record(line) or {}
+                host = discovery.normalise_name(record.get("host", ""))
+                services = discovery.saas_footprint(record.get("txt") or [], record.get("mx") or [])
+                if host and services:
+                    self._saas[host] = services
+        except ScanError as exc:
+            self.progress.note_failure(tool="dnsx", target="TXT and MX records", attempts=1,
+                                       error=str(exc))
+        status.update(ran=True, inputs=len(domains), outputs=len(self._saas))
 
     def _tag(self, names, source: str) -> None:
         """Record that these names came from `source` (see `_found_by`)."""
@@ -1039,6 +1153,7 @@ class ScanRun:
         sidecar["collectors"].update(self._discovery)
         sidecar["neighbours"] = list(self._neighbours)
         sidecar["shodan"] = dict(self._shodan)
+        sidecar["saas"] = dict(self._saas)
         sidecar["collectors"]["evidence"] = self._evidence_status
         sidecar["collectors"]["deep_fingerprint"] = self._deep_status
         sidecar["components"] = list(self._components)

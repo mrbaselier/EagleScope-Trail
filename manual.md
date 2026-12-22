@@ -286,6 +286,9 @@ scan box in the first-run screen.
    Standard is not passive: the web request and the TLS handshake are active,
    and every scan makes them. The preflight summary lists each step. The checkboxes under the levels show the same
    settings. A set of checkboxes that matches no level is shown as **Custom**.
+   The three discovery sources in step 3a of the pipeline (Wayback Machine, cloud
+   services from DNS records, names built from known ones) are not part of any level. Tick them
+   yourself under the checkboxes.
 5. Leave **Find subdomains first** ticked to enumerate passive sources, or
    untick it to probe only what you typed.
 6. Tick the authorisation box.
@@ -383,6 +386,22 @@ The pipeline lives in `eaglescope/scan/runner.py` and `eaglescope/scan/options.p
      looked up, never neighbours, capped at 500 per scan. In-scope hostnames
      it returns are probed. The ports are shown, not scanned. Nothing is sent
      to the targets.
+   - **Wayback Machine, old URLs** (**PASSIVE for the target, opt-in**; off by
+     default). Asks the Internet Archive for the URLs it stored under each domain
+     you typed. The archive receives those domains. Only names under your domains
+     are kept, and only the names that still have DNS (an address or a CNAME) are
+     probed, so nothing dead is scanned. Up to 20,000 archived URLs are read per
+     domain. The target receives no request.
+   - **Cloud services from DNS records** (**DNS only, opt-in**; off by default).
+     Reads the TXT and MX records of your domains and reports the cloud services
+     they name, such as Microsoft 365, Google Workspace or Mailchimp. A record shows
+     that a service was set up for the domain, not that it is still in use. The
+     result is kept with the scan and adds no hosts.
+   - **Names built from known ones** (**ACTIVE, opt-in**; off by default). Builds
+     names from the labels already known under each domain (`dev-api`, `api-old`)
+     and tries them as DNS queries to the domain's own name servers, at 25 a
+     second, up to 2,000 names per domain. Wildcard zones are filtered out, and
+     only names under your domains are kept. Names found are probed like any other.
 4. **Approval gate** — if the host count is above the threshold, stop and wait
    for approval.
 5. **Port scan** — naabu, TCP connect scan, on exactly the ports of the chosen
@@ -437,6 +456,9 @@ the run's failures list and shown in the UI.
 | Start-page screenshot | Screenshot step (6c) | Active, opt-in |
 | Neighbouring names | Neighbour reverse DNS (step 3a) | Passive |
 | Shodan's view of your addresses | InternetDB (step 3a) | Passive for the target. Your addresses go to Shodan |
+| Old URLs under your domains | Wayback Machine (step 3a) | Passive for the target. Your domains go to the Internet Archive |
+| TXT and MX records of your domains | DNS (step 3a) | Passive (DNS only) |
+| Names built from known ones | DNS queries to your domains' name servers (step 3a) | Active, opt-in |
 
 **Duplicates.** A product seen twice on one endpoint is one row. Names are
 matched through the aliases in `config/components.yaml`, so `Apache/2.4.49`
@@ -453,7 +475,9 @@ each), and the start-page screenshot when there is one.
 **Found by** (a column in the grid, shown by default) says where each name came from:
 the subfinder sources that returned it, such as `crtsh`, `you entered` for a name or
 address you typed, `neighbour reverse DNS` and `Shodan InternetDB` for the passive
-checks in section 5, and `wordlist brute force` for a guess. A name whose only evidence
+checks in section 5, `wordlist brute force` for a guess from your wordlist,
+`Wayback Machine` for an archived name that still resolves, and `name permutation`
+for a name built from known ones. A name whose only evidence
 is an address's reverse DNS has no entry. Sources are recorded from the scan that found
 them, so a scan run before this column existed shows nothing in it.
 
@@ -494,6 +518,9 @@ and you can close it and come back. The results appear when the job finishes.
 | Certificate: one TLS handshake, subject, issuer, validity | Active | No |
 | DNS and reverse DNS: resolve the name, or reverse the address | Passive (DNS only) | Yes |
 | Shodan InternetDB: what Shodan indexed for the address | Passive for the target. The address goes to Shodan | No |
+| Wayback Machine: old URLs under your domains | Passive for the target. The domains go to the Internet Archive | No |
+| TXT and MX records of your domains | Passive (DNS only) | No |
+| Names built from known ones under your domains | Active (DNS queries to the name servers), opt-in | No |
 | Deep fingerprint: published version files | Active | No |
 | Screenshot: start page in headless Chromium | Active, needs Chromium | No |
 
@@ -1161,7 +1188,7 @@ README has examples. Without Docker (development), run `eaglescope` directly aft
 
 ```text
 eaglescope init | doctor | config | validate
-eaglescope scan TARGET... --project NAME --authorised [--profile web|common|wide|devices] [--no-subfinder] [--no-neighbour-ptr] [--shodan-internetdb] [--deep-fingerprint] [--screenshots] [--brute-force WORDLIST [--brute-rate N]]
+eaglescope scan TARGET... --project NAME --authorised [--profile web|common|wide|devices] [--no-subfinder] [--no-neighbour-ptr] [--shodan-internetdb] [--wayback] [--saas-dns] [--permutations] [--deep-fingerprint] [--screenshots] [--brute-force WORDLIST [--brute-rate N]]
 eaglescope ingest FILE --project NAME [--label L] [--kind baseline|weekly|monthly|adhoc]
 eaglescope watch FOLDER
 eaglescope serve [--host H] [--port P]

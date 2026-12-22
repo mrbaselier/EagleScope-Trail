@@ -167,6 +167,10 @@ export function ScanPanel({ project, onIngested, embedded }) {
   const [subfinder, setSubfinder] = useState(true);
   const [neighbourPtr, setNeighbourPtr] = useState(true);
   const [shodanInternetdb, setShodanInternetdb] = useState(false);
+  // Passive discovery of names not listed (never in a preset, never on by default).
+  const [wayback, setWayback] = useState(false);
+  const [saasDns, setSaasDns] = useState(false);
+  const [permutations, setPermutations] = useState(false);
   const [deepFingerprint, setDeepFingerprint] = useState(false);
   const [screenshots, setScreenshots] = useState(false);
   // Manual brute force: never in a preset, never on by default.
@@ -261,6 +265,9 @@ export function ScanPanel({ project, onIngested, embedded }) {
     subfinder,
     neighbour_ptr: neighbourPtr,
     shodan_internetdb: shodanInternetdb,
+    wayback,
+    saas_dns: saasDns,
+    permutations,
     deep_fingerprint: deepFingerprint,
     screenshots,
     brute_force: bruteForce,
@@ -478,6 +485,45 @@ export function ScanPanel({ project, onIngested, embedded }) {
           ${shodanInternetdb
             ? 'On. Your scan addresses are sent to Shodan (internetdb.shodan.io), a third party. Shodan\'s recorded ports, hostnames and known vulnerabilities come back. Nothing is sent to the targets.'
             : 'Off. When on, your addresses are sent to Shodan, a third party, to look up what it has already recorded about them.'}
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-3)">
+        <label class="facet-row" style="width:auto">
+          <input type="checkbox" checked=${wayback}
+            onChange=${(e) => setWayback(e.target.checked)} />
+          <span class="label">Old URLs from the Wayback Machine (PASSIVE, opt-in)</span>
+        </label>
+        <div class="subtle" style="margin-left:22px">
+          ${wayback
+            ? 'On. Your domains are sent to the Internet Archive (web.archive.org), a third party, which returns the URLs it stored under them. Only names that still resolve in DNS are probed. The target receives no request.'
+            : 'Off. When on, finds hosts and paths that were public once and may still run. Your domains are sent to the Internet Archive.'}
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-3)">
+        <label class="facet-row" style="width:auto">
+          <input type="checkbox" checked=${saasDns}
+            onChange=${(e) => setSaasDns(e.target.checked)} />
+          <span class="label">Cloud services named in DNS records (DNS only, opt-in)</span>
+        </label>
+        <div class="subtle" style="margin-left:22px">
+          ${saasDns
+            ? 'On. The TXT and MX records of your domains are read for services such as Microsoft 365, Google Workspace or Mailchimp. A record shows a service was set up for the domain, not that it is still in use.'
+            : 'Off. When on, reads the TXT and MX records of your domains to see which cloud services they name.'}
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-3)">
+        <label class="facet-row" style="width:auto">
+          <input type="checkbox" checked=${permutations}
+            onChange=${(e) => setPermutations(e.target.checked)} />
+          <span class="label">Names built from known ones, such as dev-api (ACTIVE, opt-in)</span>
+        </label>
+        <div class="subtle" style="margin-left:22px">
+          ${permutations
+            ? 'On. Up to 2,000 names per domain are tried as DNS queries to the domain\'s own name servers, at 25 a second. Wildcard zones are filtered out. Only the domains you typed are used.'
+            : 'Off. When on, tries names such as dev-api or api-old under your domains. Each name is a DNS query to the domain\'s name servers.'}
         </div>
       </div>
 
