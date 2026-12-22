@@ -3,6 +3,12 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (menu order, grouping by domain)
+
+- The sidebar lists **Scanning** directly after Overview, above EASM.
+- Asset Overview has a **Group by domain** switch. Each registrable domain is one row with its host count and worst
+  risk; clicking it shows its hosts. Grouping loads up to 2,000 rows; the pager says so.
+
 ## 2026-12-22 (All-in scan level, first-seen dates, Since last scan fix)
 
 - New scan level **All-in**: every source except brute force. It is Deep, plus the three discovery sources (Wayback Machine,

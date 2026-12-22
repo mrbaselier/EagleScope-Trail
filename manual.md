@@ -241,8 +241,8 @@ dark setting. Your choice is stored in the browser.
 ### The layout
 
 EagleScope has one layout. Pages are grouped in a sidebar: Overview (the **Overview**
-page, **Agreements** and **Docs**), EASM (**Asset Overview**, **Software** and **EASM Reports**),
-Findings, Scanning, Security Scan (QuickScan, the AdvancedScan information page and **Security Scan Reports**), and
+page, **Agreements** and **Docs**), Scanning, EASM (**Asset Overview**, **Software** and **EASM Reports**),
+Findings, Security Scan (QuickScan, the AdvancedScan information page and **Security Scan Reports**), and
 **Specific Testing (Nuclei)**. Each page has a short description. The layout works in
 light and dark mode. In a narrow window the sidebar becomes a strip that scrolls
 sideways.
@@ -582,6 +582,10 @@ A version banner alone never raises a finding above `possible`.
 **All assets** is the leaderboard: every endpoint, highest risk first, with
 every column available through **Columns**. The chips narrow the same data;
 they never change the source.
+
+**Group by domain** shows each registrable domain (for example `jarnobaselier.nl`) as one row,
+with its host count and worst risk. Click the row to open its hosts (`www.`, `ftp.` and the others).
+Grouping loads up to 2,000 rows at once; narrow the view with filters when a scan has more.
 
 **Scan quality** sits above the host table. It asks whether this scan is complete
 enough to read its scores. Each check states its value, its threshold and why it

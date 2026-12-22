@@ -6,7 +6,7 @@
 // difference is that this version is typed and runs in SQL over the whole run,
 // not over the rendered page.
 
-import { h } from 'preact';
+import { Fragment, h } from 'preact';
 import { useState } from 'preact/hooks';
 import htm from 'htm';
 import { isDisabledHost } from './disable.js';
@@ -149,9 +149,29 @@ function FilterWidget({ column, value, facet, onChange }) {
 
 // ── Grid ────────────────────────────────────────────────────────────────────
 
+// Rows grouped by one column, in the order each group first appears (so the worst-risk
+// group stays first when the server sorts by risk). Rows with no value form one group.
+export function groupRowsBy(rows, key) {
+  const groups = new Map();
+  for (const row of rows) {
+    const name = row[key] || '(no domain)';
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(row);
+  }
+  return [...groups].map(([name, members]) => ({ name, rows: members }));
+}
+
 export function DataGrid({ columns, rows, sort, filters, facets, onSort, onFilter, onRow,
-                          scrollRef, selected, onPick, onPickAll, disabledNames }) {
+                          scrollRef, selected, onPick, onPickAll, disabledNames, groupBy }) {
   const [showFilters, setShowFilters] = useState(true);
+  // Groups the person has opened. Collapsed by default, so a domain with many
+  // subdomains reads as one line until it is expanded.
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const toggleGroup = (name) => setOpenGroups((prev) => {
+    const next = new Set(prev);
+    if (next.has(name)) next.delete(name); else next.add(name);
+    return next;
+  });
   // Row selection is optional: a grid with no `selected` set has no checkbox column.
   const picking = !!selected;
   const span = columns.length + (picking ? 1 : 0);
@@ -165,6 +185,24 @@ export function DataGrid({ columns, rows, sort, filters, facets, onSort, onFilte
 
   const sortKey = String(sort || '').replace(/^[-+]/, '');
   const sortDesc = String(sort || '').startsWith('-');
+
+  const renderRow = (row) => {
+    // A row on a disabled domain (or a subdomain of one) is marked in its first column.
+    const off = !!disabledNames && isDisabledHost(row.host, disabledNames);
+    return html`
+    <tr key=${row.endpoint_key} onClick=${() => onRow && onRow(row)}
+        class=${off ? 'row-disabled' : ''} style="cursor:pointer">
+      ${picking && html`<td onClick=${(e) => e.stopPropagation()}>
+        <input type="checkbox" checked=${selected.has(row.endpoint_key)}
+          onChange=${() => onPick && onPick(row.endpoint_key)} />
+      </td>`}
+      ${columns.map((col, i) => html`
+        <td class=${col.align === 'right' ? 'cell-num' : ''}>
+          <${Cell} column=${col} value=${row[col.key]} row=${row} />
+          ${i === 0 && off ? html` <span class="chip" data-state="warn">disabled</span>` : null}
+        </td>`)}
+    </tr>`;
+  };
 
   return html`<div class="grid-wrap" ref=${scrollRef}>
     <table class="grid">
@@ -194,23 +232,23 @@ export function DataGrid({ columns, rows, sort, filters, facets, onSort, onFilte
         </tr>`}
       </thead>
       <tbody>
-        ${rows.map((row) => {
-          // A row on a disabled domain (or a subdomain of one) is marked in its first column.
-          const off = !!disabledNames && isDisabledHost(row.host, disabledNames);
-          return html`
-          <tr key=${row.endpoint_key} onClick=${() => onRow && onRow(row)}
-              class=${off ? 'row-disabled' : ''} style="cursor:pointer">
-            ${picking && html`<td onClick=${(e) => e.stopPropagation()}>
-              <input type="checkbox" checked=${selected.has(row.endpoint_key)}
-                onChange=${() => onPick && onPick(row.endpoint_key)} />
-            </td>`}
-            ${columns.map((col, i) => html`
-              <td class=${col.align === 'right' ? 'cell-num' : ''}>
-                <${Cell} column=${col} value=${row[col.key]} row=${row} />
-                ${i === 0 && off ? html` <span class="chip" data-state="warn">disabled</span>` : null}
-              </td>`)}
-          </tr>`;
-        })}
+        ${groupBy ? groupRowsBy(rows, groupBy).map((group) => {
+          const open = openGroups.has(group.name);
+          const worst = group.rows.reduce((m, r) => Math.max(m, Number(r.risk_score) || 0), 0);
+          return html`<${Fragment} key=${'group:' + group.name}>
+            <tr class="group-row" style="cursor:pointer" aria-expanded=${open}
+                onClick=${() => toggleGroup(group.name)}>
+              <td colspan=${span}>
+                <strong>${open ? '▾' : '▸'} ${group.name}</strong>
+                <span class="subtle" style="margin-left:8px">
+                  ${group.rows.length} ${group.rows.length === 1 ? 'host' : 'hosts'}
+                  ${'risk_score' in group.rows[0] ? ` · worst risk ${worst}` : ''}
+                </span>
+              </td>
+            </tr>
+            ${open ? group.rows.map((row) => renderRow(row)) : null}
+          </${Fragment}>`;
+        }) : rows.map((row) => renderRow(row))}
         ${!rows.length && html`<tr><td colspan=${span}>
           <div class="empty"><h2>Nothing matches</h2>
           <p class="muted">Loosen or clear a filter.</p></div>

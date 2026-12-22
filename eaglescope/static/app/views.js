@@ -8,6 +8,9 @@ import htm from 'htm';
 import { SNAP, authFetch, store } from './store.js';
 import { Facets } from './facets.js';
 import { ColumnPicker, DataGrid } from './grid.js';
+
+// Grouping by domain needs the whole result on one screen, so it loads up to this many rows.
+const GROUP_FETCH_ROWS = 2000;
 import { coveringName, disableNames, enableNames, hostOnly, Notice, useDisabledNames, isDisabledHost } from './disable.js';
 import { Drawer } from './drawer.js';
 import { edition } from './edition.js';
@@ -433,6 +436,8 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
   const [picked, setPicked] = useState(() => new Set());
   const [recheckOpen, setRecheckOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
+  // Group the rows by the domain they belong to (a domain row expands to its hosts).
+  const [byDomain, setByDomain] = useState(false);
   const [products, setProducts] = useState([]);
   const [barFocus, setBarFocus] = useState(false);
   const [suggestIndex, setSuggestIndex] = useState(-1);
@@ -596,8 +601,10 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
       // no-cert rows on its own, so the scoping still holds either way.
       filters: { ...(extraFilters || {}), ...filters },
       search: state.search || '', sort: state.sort,
-      page, page_size: pageSize,
-      columns: visible,
+      page: byDomain ? 1 : page,
+      page_size: byDomain ? GROUP_FETCH_ROWS : pageSize,
+      columns: byDomain && !visible.includes('registrable_domain')
+        ? [...visible, 'registrable_domain'] : visible,
       with_facets: true,
     };
     store.query(body)
@@ -610,7 +617,7 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
   }, [run, project, JSON.stringify(filters), JSON.stringify(extraFilters),
-      state.search, state.sort, page, pageSize, JSON.stringify(visible)]);
+      state.search, state.sort, page, pageSize, JSON.stringify(visible), byDomain]);
 
   const setFilter = (key, value) => {
     const next = { ...filters };
@@ -737,6 +744,10 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
       <button class="btn btn-quiet" title=${showFacets ? 'Hide the filter sidebar' : 'Show the filter sidebar'}
         onClick=${() => setShowFacets(!showFacets)}>
         ${showFacets ? '◂ Hide filters' : '▸ Filters'}</button>
+      <label class="facet-row" style="width:auto" title="Show each domain as one row, with its hosts underneath">
+        <input type="checkbox" checked=${byDomain} onChange=${(e) => setByDomain(e.target.checked)} />
+        <span class="label">Group by domain</span>
+      </label>
       <button class="btn btn-quiet" onClick=${() => setShowPicker(true)}>
         Columns (${visible.length})</button>
       ${onSaveColumnsDefault ? html`<button class="btn" title="Remember this column
@@ -859,11 +870,12 @@ export function EndpointsView({ run, project, catalog, state, onState, extraFilt
           onFilter=${setFilter}
           onRow=${(row) => setDrawerKey(row.endpoint_key)} scrollRef=${gridWrapRef}
           selected=${picked} onPick=${togglePick} onPickAll=${pickAll}
-          disabledNames=${disabled.names} />` : null}
+          disabledNames=${disabled.names} groupBy=${byDomain ? 'registrable_domain' : null} />` : null}
 
         ${result ? html`<div class="pager">
           <span class="muted">
             Showing ${num(result.rows.length)} of ${num(result.total)} matching
+            ${byDomain ? ` · grouped by domain, up to ${num(GROUP_FETCH_ROWS)} rows` : ''}
             ${loading ? ' — updating…' : ''}
           </span>
           <span class="spacer"></span>

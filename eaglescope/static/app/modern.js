@@ -25,6 +25,15 @@ export const GROUPS = [
     ],
   },
   {
+    id: 'scanning', label: 'Scanning',
+    items: [
+      ['runs', 'Scans & projects', 'layers', 'Start a scan, and manage projects and their history.', 'section.data'],
+      ['schedule-summary', 'Schedules', 'calendar', 'Recurring scans and when each one runs next.', 'section.schedules'],
+      ['coverage', 'What was collected', 'check', 'What each scan could and could not see.', 'section.data'],
+      ['methodology', 'How scoring works', 'book', 'How each score is built, rule by rule.', 'section.data'],
+    ],
+  },
+  {
     id: 'easm', label: 'EASM',
     items: [
       ['exec', 'Asset Overview', 'grid', 'Every asset, worst risk first, with filters and the query bars.', 'section.summary'],
@@ -39,15 +48,6 @@ export const GROUPS = [
       ['gallery', 'Screenshots', 'image', 'Screenshots of each page, riskiest first.', 'section.fix'],
       ['changes', 'Since last scan', 'diff', 'What appeared, changed, or went away since the last scan.', 'section.changed'],
       ['discovered', 'Newly discovered', 'radar', 'Names and addresses that no earlier scan had seen.', 'section.changed'],
-    ],
-  },
-  {
-    id: 'scanning', label: 'Scanning',
-    items: [
-      ['runs', 'Scans & projects', 'layers', 'Start a scan, and manage projects and their history.', 'section.data'],
-      ['schedule-summary', 'Schedules', 'calendar', 'Recurring scans and when each one runs next.', 'section.schedules'],
-      ['coverage', 'What was collected', 'check', 'What each scan could and could not see.', 'section.data'],
-      ['methodology', 'How scoring works', 'book', 'How each score is built, rule by rule.', 'section.data'],
     ],
   },
   {

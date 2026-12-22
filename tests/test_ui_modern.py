@@ -57,7 +57,7 @@ def test_the_modern_sidebar_lists_every_page_under_its_group(browser_page, serve
     for label in EXPECTED_LABELS:
         assert label in labels, f"{label!r} is missing from the modern sidebar"
     groups = page.locator(".m-group-title").all_text_contents()
-    assert groups == ["Overview", "EASM", "Findings", "Scanning", "Security Scan", "Specific Testing (Nuclei)"]
+    assert groups == ["Overview", "Scanning", "EASM", "Findings", "Security Scan", "Specific Testing (Nuclei)"]
 
 
 @pytest.mark.parametrize("hash_", MODERN_PAGES)
