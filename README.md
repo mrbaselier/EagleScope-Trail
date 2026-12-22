@@ -1,6 +1,6 @@
 # EagleScope
 
-<img src="EagleScope-Banner.jpeg" alt="EagleScope: Hunt Exposures at Eagle Speed" width="1408" height="704" />
+<img src="EagleScope-EASM-Banner.jpeg" alt="EagleScope: Hunt Exposures at Eagle Speed" width="1408" height="704" />
 
 [![CI](https://github.com/mrbaselier/EagleScope-EASM/actions/workflows/ci.yml/badge.svg)](https://github.com/mrbaselier/EagleScope-EASM/actions/workflows/ci.yml)
 
@@ -44,6 +44,11 @@ start-page screenshots in one grid. Hosts go in and out as plain lists, and a ma
 ## Quick start
 
 You need Docker and Docker Compose.
+
+**Disk space.** The image is about **1.9 GB** once built. The build also downloads base layers and needs
+temporary space, so keep at least **5 GB free** on the Docker host for the first build (an estimate). After
+that, the data volume starts at about 30 MB and grows with each scan: the database, the raw results and the
+reports. Plan for more space as scanning grows, and back up the volume before upgrades.
 
 ```bash
 git clone https://github.com/mrbaselier/EagleScope-EASM

@@ -3,6 +3,14 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (EASM banner and logo)
+
+- New banner `EagleScope-EASM-Banner.jpeg` in the README (replaces `EagleScope-Banner.jpeg`).
+- New header and sign-in logo `eaglescope-logo.png` (768 px, from the EASM logo), used on the sign-in box and
+  the top of every page.
+- README: disk space for the install (image about 1.9 GB, at least 5 GB free for the first build, data grows
+  with scans).
+
 ## 2026-12-22 (verdicts from pasted output)
 
 - **Recording a verdict (Pro, AI).** In the Validate finding tab, paste the output of one of the commands and
