@@ -239,6 +239,8 @@ from that project. EagleScope builds these additions on top.
   product watches that alert when a named product appears.
 - **Sidebar layout, and search.** A page search, a query bar with a legend, an AI-powered search bar, and
   AI explanations with the provider of your choice, including a local server.
+- **Validate finding (AI, optional).** A drawer tab that explains a host's score in plain words, with the read-only
+  commands to check it yourself. It appears only while the AI assistant is on, and it is asked only on request.
 - **Editable scoring.** Admins change the points of each rule and the caps of each bucket in the browser.
   The change is saved in the data folder and applies to new scans. `eaglescope rescore` updates the stored
   scores.

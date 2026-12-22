@@ -405,7 +405,8 @@ The pipeline lives in `eaglescope/scan/runner.py` and `eaglescope/scan/options.p
      No mail server is contacted. The result is a summary per domain, shown on its row in **Asset Overview** when
      **Group by domain** is on, and it does not change any score. Findings: no SPF or DMARC record, an SPF that accepts
      any sender (`+all`), an SPF over 10 lookups, a DMARC that only monitors (`p=none`), a DMARC that covers only
-     part of the mail (`pct`), and a DMARC policy that is not valid.
+     part of the mail (`pct`), and a DMARC policy that is not valid. A soft SPF (`~all`) is noted as
+     information only.
    - **Names built from known ones** (**ACTIVE, opt-in**; off by default). Builds
      names from the labels already known under each domain (`dev-api`, `api-old`)
      and tries them as DNS queries to the domain's own name servers, at 25 a
@@ -467,6 +468,7 @@ the run's failures list and shown in the UI.
 | Shodan's view of your addresses | InternetDB (step 3a) | Passive for the target. Your addresses go to Shodan |
 | Old URLs under your domains | Wayback Machine (step 3a) | Passive for the target. Your domains go to the Internet Archive |
 | TXT and MX records of your domains | DNS (step 3a) | Passive (DNS only) |
+| SPF, DKIM and DMARC records of your domains | DNS lookups to your domains' name servers (step 3a), opt-in | DNS only. The name servers see the lookups; no mail server is contacted |
 | Names built from known ones | DNS queries to your domains' name servers (step 3a) | Active, opt-in |
 
 **Duplicates.** A product seen twice on one endpoint is one row. Names are
@@ -529,6 +531,7 @@ and you can close it and come back. The results appear when the job finishes.
 | Shodan InternetDB: what Shodan indexed for the address | Passive for the target. The address goes to Shodan | No |
 | Wayback Machine: old URLs under your domains | Passive for the target. The domains go to the Internet Archive | No |
 | TXT and MX records of your domains | Passive (DNS only) | No |
+| SPF, DKIM and DMARC records of your domains | DNS lookups to the domains' name servers, opt-in. No mail server is contacted | No |
 | Names built from known ones under your domains | Active (DNS queries to the name servers), opt-in | No |
 | Deep fingerprint: published version files | Active | No |
 | Screenshot: start page in headless Chromium | Active, needs Chromium | No |
@@ -1602,7 +1605,10 @@ plain words**, and **explaining a rule in plain words**.
 - **What is sent, per feature.** A **draft** sends the description you type. A **question** sends
   the question and the column names and descriptions from the catalogue, never data. An
   **explanation** sends the rule's own text (its title, the static explanation, the fix), never a
-  host, URL, or finding. Do not type customer names into a question or a description.
+  host, URL, or finding. **Validate finding** sends the names and points of a host's checks, its port, status
+  code, response class and technology names. It never sends the host name, its address, the page title or any
+  response content, and it is asked only when you press the button. Do not type customer names into a question
+  or a description.
 - **Asking the grid.** Type a question in the box above the grid and press **Ask**. The answer is
   turned into a filter that the grid applies, with a sentence saying what it finds. Each filter is
   checked against the same rules as the search bar, so an unknown column is refused and nothing is

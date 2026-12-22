@@ -94,6 +94,16 @@ def test_an_open_spf_and_a_monitor_only_dmarc_are_named():
     assert ids["dmarc-monitor"] == "low"
 
 
+def test_a_soft_spf_is_an_info_finding_and_a_strict_one_is_not():
+    soft = email_auth.build("example.nl", {"example.nl": ["v=spf1 ip4:192.0.2.1 ~all"],
+                                           "_dmarc.example.nl": ["v=DMARC1; p=reject"]})
+    assert {f["id"]: f["severity"] for f in soft["findings"]}["spf-soft"] == "info"
+    strict = email_auth.build("example.nl", {"example.nl": ["v=spf1 ip4:192.0.2.1 -all"],
+                                             "_dmarc.example.nl": ["v=DMARC1; p=reject"],
+                                             "google._domainkey.example.nl": ["v=DKIM1; p=MIIB"]})
+    assert strict["findings"] == []
+
+
 def test_every_query_name_is_the_domain_dmarc_and_each_selector():
     names = email_auth.query_names("example.nl")
     assert names[0] == "example.nl" and names[1] == "_dmarc.example.nl"

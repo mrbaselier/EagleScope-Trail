@@ -183,9 +183,13 @@ def test_the_brute_force_switch_opens_its_wordlist_controls(browser_page, server
     page = browser_page
     page.errors.clear()
     _settle(page, server, "#runs")
+    # The scan form draws before the scanner check returns. If the switch is ticked in that window,
+    # the notice replaces the form afterwards and the wordlist never appears. So wait for the
+    # check to finish (the network goes quiet) before looking at either.
+    page.wait_for_load_state("networkidle")
     switch = page.get_by_label("Brute-force names under my domains", exact=False)
-    # The scan form loads after the page settles, so wait for it (or for the notice) before looking.
     switch.or_(page.get_by_text("The scanners are not installed here.")).first.wait_for(timeout=15000)
+    page.wait_for_timeout(300)
     if switch.count() == 0:
         # The scan form is shown only where the scanners are installed. Elsewhere the
         # page says so in its place, and that notice is what must show.

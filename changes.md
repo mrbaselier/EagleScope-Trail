@@ -9,7 +9,8 @@ changed, why, and anything you need to do after pulling it.
   and DMARC records and looks for DKIM under 23 common selectors. The lookups go to the domains' own name servers.
   Results are stored per run (migration 043, `domain_email_auth`), served by `GET /api/email-auth`, and shown as
   chips on each domain row in Asset Overview when grouping is on. The check does not change any score.
-  Re-run the scan to see it; older runs have no result.
+  Re-run the scan to see it; older runs have no result. A soft SPF (`~all`) is an information finding. The
+  findings are plain text on each result and do not feed the score.
 - **Validate finding (Pro, AI).** A new drawer tab between Overview and Why this score, shown only while the AI
   assistant is on. The explanation is asked only on request. The AI receives check names, points, the port, the
   status code, the response class and technology names, never the host, address, title or response content. The

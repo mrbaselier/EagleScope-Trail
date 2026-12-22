@@ -147,6 +147,9 @@ def assess(spf: dict[str, Any] | None, dmarc: dict[str, Any] | None,
         elif spf["all"] is None or spf["all"] == "?":
             add("spf-neutral", "low", "SPF does not reject unlisted senders",
                 "End the record with -all once every sending service is listed.")
+        elif spf["all"] == "~":
+            add("spf-soft", "info", "SPF soft-fails unlisted senders (~all)",
+                "Change the final term to -all once every sending service is listed.")
 
     if dmarc is None:
         add("dmarc-missing", "medium", "No DMARC record",
