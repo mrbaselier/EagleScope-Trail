@@ -54,8 +54,8 @@ export const GROUPS = [
     id: 'security', label: 'Security Scan',
     items: [
       ['security-quick', 'QuickScan', 'shield', 'A quick baseline check on top of the regular scan: Nmap and OWASP ZAP on one domain. Report as JSON and PDF.', 'section.security'],
-      ['security-advanced', 'AdvancedScan', 'shield', 'The Advanced Scan feature uses AI-powered security scanning and may transmit technical information from your environment to external AI service providers. Please refer to the Data Security and Privacy document for details about the data involved and the applicable processing arrangements.\n\nAlthough our AI providers state that they do not retain or use submitted content for model training, their data-handling practices and infrastructure are outside EagleScope\'s direct control. Depending on the provider and its processing arrangements, certain data, including metadata, may be retained, and information may be processed or transferred outside the European Economic Area (EEA).\n\nPlease review the relevant provider information and assess whether enabling AI-powered features is appropriate for your organisation and its data protection requirements.', 'section.security'],
-      ['security-reports', 'Security Scan Reports', 'layers', 'QuickScan and AdvancedScan reports: view, download or remove.', 'section.security'],
+      ['security-advanced', 'AdvancedScan', 'shield', 'AI-powered penetration test of one website or web app. Tokens are sold on eaglescope.io.', 'section.security'],
+      ['security-reports', 'Security Scan Reports', 'layers', 'QuickScan reports: view, download or remove.', 'section.security'],
     ],
   },
   {
@@ -155,12 +155,12 @@ function CommandPalette({ pages, onPick, onClose }) {
  */
 // Features the free trial does not include. They are greyed out and open Settings → Licence.
 export const LICENCE_LOCKED = new Set(['verify-run', 'verify-history', 'verify-templates',
-  'security-quick', 'security-advanced', 'schedule-summary']);
+  'security-quick', 'schedule-summary']);
 
 // In EagleScope Trail these are greyed out and cannot be opened. Agreements and the EASM Reports
 // page are Pro too, and so is the screenshot gallery, which the Trail does not include.
 export const TRAIL_LOCKED = new Set(['verify-agreements', 'verify-run', 'verify-history', 'verify-templates',
-  'security-quick', 'security-advanced', 'security-reports', 'easm-reports', 'schedule-summary', 'gallery']);
+  'security-quick', 'security-reports', 'easm-reports', 'schedule-summary', 'gallery']);
 
 export function ModernShell({ tab, nav = true, projects = [], project = '', onProject,
                               onNavigate, onBack, children }) {
@@ -274,7 +274,7 @@ export function ModernShell({ tab, nav = true, projects = [], project = '', onPr
         ${licence && licence.mode !== 'licensed' ? html`<div class="trial-banner" role="note">
           <div class="trial-banner-text">
             <strong>You are on the free trial.</strong>
-            One apex domain and basic scans. Verify checks, QuickScan, AdvancedScan and scheduled scans
+            One apex domain and basic scans. Verify checks, QuickScan and scheduled scans
             unlock with a licence${isAdmin ? '.' : '. Ask an administrator to install one.'}
           </div>
           ${isAdmin ? html`<button class="btn btn-primary" type="button" onClick=${() => go('settings')}>See licence options</button>` : null}

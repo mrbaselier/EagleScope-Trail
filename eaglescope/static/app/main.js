@@ -9,6 +9,7 @@ import { readHash, writeHash } from './lib.js';
 import { CoverageView, GalleryView, OverviewView, RunsView } from './views.js';
 import { FindingsView, MethodologyView } from './risk.js';
 import { ExecView } from './exec.js';
+import { AdvancedScanView } from './advanced.js';
 import { ChangesView } from './history.js';
 import { TechnologyView } from './inventory.js';
 import { SetupView } from './manage.js';
@@ -183,12 +184,17 @@ function AppBody() {
       onProject=${setProject} onNavigate=${navigate}>${setup}<//>`;
   }
 
-  if (tab === 'security-quick' || tab === 'security-advanced' || tab === 'security-reports') {
+  if (tab === 'security-advanced') {
+    return html`<${ModernShell} tab=${tab} projects=${projects} project=${project}
+      onProject=${setProject} onNavigate=${navigate}>
+      <${Boundary} resetKey=${tab} label="This page"><${AdvancedScanView} /><//>
+    <//>`;
+  }
+  if (tab === 'security-quick' || tab === 'security-reports') {
     const P = edition.pro;
     const page = !P ? html`<${ProOnly} label="Security Scan" />`
       : tab === 'security-quick' ? html`<${P.QuickScanView} project=${project} />`
-      : tab === 'security-reports' ? html`<${P.ReportsView} project=${project} />`
-      : html`<${P.AdvancedScanView} />`;
+      : html`<${P.ReportsView} project=${project} />`;
     return html`<${ModernShell} tab=${tab} projects=${projects} project=${project}
       onProject=${setProject} onNavigate=${navigate}>
       <${Boundary} resetKey=${`${tab}|${project}`} label="This page">${page}<//>

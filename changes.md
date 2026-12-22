@@ -3,6 +3,23 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (AdvancedScan sold on the website)
+
+- AdvancedScan is sold on the website, not in the application. The **AdvancedScan** item under Security Scan
+  is now an information page in both EagleScope Pro and EagleScope Trail. It explains the feature and links
+  to eaglescope.io. It is not greyed out in the trial.
+- Removed from the application: the AdvancedScan tick in agreements, in signing links and on the customer
+  signing page; the AdvancedScan section on the Reports page; the AdvancedScan line in the licence features
+  label and the trial text.
+- The licence still lists `advancedscan` as a retired feature. Licences issued earlier keep working: the
+  feature is accepted and ignored.
+- The agreement wording no longer names AdvancedScan. Agreements already signed keep the text they were
+  signed with.
+- Migration 042 drops the AdvancedScan columns (`project_agreements.advancedscan_scope` and
+  `agreement_drafts.advancedscan`). Before it ran, the operator removed all agreements on the LAN
+  installation, after a backup; the removal is in the audit log. Scan history is kept, and its link to an
+  agreement is cleared.
+
 ## 2026-12-21 (names) — earlier project name removed from the code
 
 - Package metadata now points to the EagleScope Trail repository. The outbound User-Agent for cloud-range

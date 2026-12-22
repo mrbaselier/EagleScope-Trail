@@ -21,7 +21,7 @@ EagleScope comes in two editions.
   collected, How scoring works, Devices, Docs, Settings (the licence card and
   backup export and import) and My account.
 - **EagleScope Pro** adds the rest: scheduled scans, Specific Testing (Nuclei)
-  with agreements, Security Scan (QuickScan, and AdvancedScan when it is ready)
+  with agreements, Security Scan (QuickScan)
   with its reports, the EASM management report, and the AI assistant. Pro is
   unlocked by a licence, see section 7c.
 
@@ -183,7 +183,7 @@ Configuration, `#changed` What changed, `#verify` Verify, `#schedules` Schedules
 | **How scoring works** | How each score is built, rule by rule. Admins can change the points of a rule and the caps of a bucket; see section 9. |
 | **Agreements** (Overview section) | Signed scope that a check or a scan needs, and the signing links that customers use. Shown while agreements are required. |
 | **Docs** (Overview section) | This manual, the upgrade manual and the changelog, read in the browser. |
-| **Security Scan Reports** | QuickScan and AdvancedScan reports: view, download or remove. |
+| **Security Scan Reports** | QuickScan reports: view, download or remove. |
 | **Specific Testing (Nuclei)** | Run checks, History and Templates: Nuclei checks on chosen endpoints, under a signed agreement (or with agreements switched off in Settings). See section 12b. |
 | **Settings** (top bar) | Installation-wide: your password and MFA, API tokens, users and roles, the audit log (admins), the public address for signing links, the signing page text, and AI. Not tied to a project. |
 
@@ -242,7 +242,7 @@ dark setting. Your choice is stored in the browser.
 
 EagleScope has one layout. Pages are grouped in a sidebar: Overview (the **Overview**
 page, **Agreements** and **Docs**), EASM (**Asset Overview**, **Software** and **EASM Reports**),
-Findings, Scanning, Security Scan (QuickScan, AdvancedScan and **Security Scan Reports**), and
+Findings, Scanning, Security Scan (QuickScan, the AdvancedScan information page and **Security Scan Reports**), and
 **Specific Testing (Nuclei)**. Each page has a short description. The layout works in
 light and dark mode. In a narrow window the sidebar becomes a strip that scrolls
 sideways.
@@ -774,7 +774,7 @@ version have no scan-health or port figures until the trends are rebuilt with
 ## 7b. Security scan: QuickScan
 
 The **Security Scan** group in the sidebar, between Scanning and Specific Testing, holds
-QuickScan, AdvancedScan (later) and **Reports**.
+QuickScan, the AdvancedScan information page and **Reports**.
 
 **QuickScan** runs two tools against one top domain:
 
@@ -833,7 +833,7 @@ safe to open. Repeated findings are grouped, so a finding seen on 40 pages appea
 the time in its name too). The report holds the authority, the tool versions, the
 Nmap results (ports, services, script output), the ZAP alerts (name, risk, URL,
 evidence, solution, CWE and WASC ids), and a summary. The **Reports** page has two sections,
-**QuickScan Reports** and **AdvancedScan Reports**. Each report can be viewed in the browser,
+**QuickScan Reports**. Each report can be viewed in the browser,
 downloaded, or removed. Removing a report is admin only: the file is deleted, the scan stays in the
 history, and the removal is recorded in the audit log. Reports live in `data/reports/`.
 
@@ -885,7 +885,7 @@ EagleScope runs in one of two modes.
 
 - **Free trial** (no licence). One apex domain may be scanned: a registrable domain such as
   `example.nl`, not its subdomains. Only basic scanning works. Verify checks (Nuclei), QuickScan,
-  AdvancedScan and scheduled scans are greyed out in the sidebar and refused by the API. A banner on
+  and scheduled scans are greyed out in the sidebar and refused by the API. A banner on
   each page says what unlocks with a licence. IP addresses and ranges are refused.
 - **Licensed.** The features named in the licence work, within its domain limit, until its expiry date.
 
@@ -1495,7 +1495,7 @@ the agreement's terms, then make a link:
 1. **Prepare.** Customer, scope and dates. Tick **Let the customer choose all current and
    future tests** to offer it. The specific tests and re-check techniques listed are what
    the customer may pick from. A draft is checked when it is saved.
-   Under **Security scans the customer may tick**, tick QuickScan and/or AdvancedScan to offer
+   Under **Security scans the customer may tick**, tick QuickScan to offer
    them. A link can offer scans alone: with no tests ticked, the customer signs for the scans only.
    The customer sees the offered scans pre-ticked and may untick them; they cannot tick a scan the
    link did not offer.

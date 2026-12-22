@@ -11,10 +11,11 @@ TRAIL_BANNER = ("You are using EagleScope Trail. Advanced options, Unlimited dom
                 "security scans and management reports are available in EagleScope Pro.")
 # Shown greyed out in the Trail: Pro features that are visible but cannot be opened.
 GREYED = ["Agreements", "Schedules", "Run checks", "History", "Templates", "QuickScan",
-          "AdvancedScan", "Security Scan Reports", "EASM Reports", "Screenshots"]
+          "Security Scan Reports", "EASM Reports", "Screenshots"]
 # The pages the Trail keeps working.
 OPEN = ["Overview", "Asset Overview", "Software", "All issues", "Since last scan",
-        "Newly discovered", "Scans & projects", "What was collected", "How scoring works", "Docs"]
+        "Newly discovered", "Scans & projects", "What was collected", "How scoring works", "Docs",
+        "AdvancedScan"]
 
 pytestmark = pytest.mark.skipif(edition.IS_PRO, reason="EagleScope Trail only")
 

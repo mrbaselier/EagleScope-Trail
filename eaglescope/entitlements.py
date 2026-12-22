@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-FEATURES = ("verify", "quickscan", "advancedscan", "schedules")
+FEATURES = ("verify", "quickscan", "schedules")
+# Licence features that no longer exist. Older licences may still name them: they are accepted and ignored.
+RETIRED_FEATURES = ("advancedscan",)
 TRIAL_DOMAIN_CAP = 1
 
 
