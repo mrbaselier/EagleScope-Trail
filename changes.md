@@ -3,6 +3,13 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (requirements and platforms)
+
+- README *Requirements*: Linux (tested), Windows 10 22H2 or 11 with Docker Desktop and WSL 2 (not yet tested), macOS
+  Intel with Docker Desktop (not yet tested), macOS Apple silicon not yet built. Hardware: 2 CPU cores, 4 GB RAM for
+  Docker (8 GB recommended), 5 GB free disk for the first build. Windows notes: `.wslconfig` memory and line endings.
+- `.gitattributes` keeps text files with LF line endings and marks images and databases as binary.
+
 ## 2026-12-22 (EASM banner and logo)
 
 - New banner `EagleScope-EASM-Banner.jpeg` in the README (replaces `EagleScope-Banner.jpeg`).

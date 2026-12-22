@@ -46,6 +46,10 @@ data already stored in a local SQLite database.
 
 ## 2. Running it
 
+The host needs Docker and Docker Compose. Linux is tested. Windows (Docker Desktop with the WSL 2
+backend) and macOS (Docker Desktop) are supported but not yet tested. The README's *Requirements* section lists
+the hardware, the disk space and the Windows notes.
+
 ```bash
 docker compose up --build
 ```

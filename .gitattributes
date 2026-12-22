@@ -1,0 +1,11 @@
+# Text files use Linux line endings everywhere, so a Windows checkout does not break the
+# Dockerfile or the scripts. Binary files are never changed.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.sqlite binary
+*.db binary

@@ -41,9 +41,35 @@ start-page screenshots in one grid. Hosts go in and out as plain lists, and a ma
 - **AppSec and vulnerability management:** the inventory you need before a scanner can help, with
   software, versions, end-of-life products and CISA's list of exploited products.
 
+## Requirements
+
+EagleScope runs in one Linux container, so the host only needs Docker. The application is the same on every
+system. It does not run natively on Windows or macOS: on those, Docker Desktop runs the Linux container for you.
+
+| System | Status | What you need |
+|---|---|---|
+| **Linux**, x86_64 | Tested | Docker Engine and Docker Compose v2. Tested on Ubuntu 24.04 LTS and Kali Linux. |
+| **Windows 10 (22H2) or Windows 11**, 64-bit | Supported, not yet tested | Docker Desktop with the WSL 2 backend, and virtualisation turned on in the BIOS or UEFI. |
+| **macOS 13 or later**, Intel | Supported, not yet tested | Docker Desktop. |
+| **macOS**, Apple silicon | Not yet built or tested | The image is built for x86_64 only at present. |
+
+**Hardware.** Two CPU cores and 4 GB of RAM given to Docker (8 GB recommended on the host). The container
+itself is capped at 2 GB. Keep at least **5 GB free** on the Docker host for the first build: the image is about
+1.9 GB and the build needs temporary space. The data volume starts at about 30 MB and grows with each scan.
+
+**Network.** Outbound internet for scans, DNS and the licence check. By default the web interface listens only on
+this machine (`127.0.0.1:8099`).
+
+**Windows notes.**
+- Docker Desktop needs WSL 2. Limit or raise its memory in `%UserProfile%\.wslconfig` (for example
+  `memory=4GB`). A small WSL virtual machine can stop a scan with no clear error.
+- Run the commands below in PowerShell or Windows Terminal. The `docker compose` commands are the same.
+- The repository's `.gitattributes` keeps text files with Linux line endings, so the Dockerfile and scripts work
+  after a Windows checkout. Do not turn on `core.autocrlf` for this repository.
+
 ## Quick start
 
-You need Docker and Docker Compose.
+You need Docker and Docker Compose (see *Requirements*).
 
 **Disk space.** The image is about **1.9 GB** once built. The build also downloads base layers and needs
 temporary space, so keep at least **5 GB free** on the Docker host for the first build (an estimate). After
