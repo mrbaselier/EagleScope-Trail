@@ -2174,6 +2174,25 @@ def cert_detail(sha256: str):
     })
 
 
+_FIRST_CERT_NAME = (
+    "SELECT r.id, r.label, r.run_key, r.started_at FROM cert_names n JOIN runs r ON r.id = n.run_id "
+    "WHERE r.project_id = ? AND n.name = ? AND NOT n.in_scope "
+    "ORDER BY r.started_at, r.id LIMIT 1")
+_FIRST_PTR_NAME = (
+    "SELECT r.id, r.label, r.run_key, r.started_at FROM dns_records d JOIN runs r ON r.id = d.run_id "
+    "WHERE r.project_id = ? AND d.name = ? AND d.record_type = 'PTR' AND NOT d.in_scope "
+    "ORDER BY r.started_at, r.id LIMIT 1")
+
+
+def _first_seen(conn, project_id, sql: str, name: str) -> dict:
+    """When a name was first found in this project, and in which scan."""
+    row = conn.execute(sql, (project_id, name)).fetchone()
+    if row is None:
+        return {"first_seen_at": None, "first_seen_scan": None, "first_seen_run_id": None}
+    return {"first_seen_at": row["started_at"], "first_seen_scan": row["label"] or row["run_key"],
+            "first_seen_run_id": row["id"]}
+
+
 @api.get("/network/discovered")
 def network_discovered():
     """Assets this scan found evidence of but never directly enumerated —
@@ -2193,6 +2212,7 @@ def network_discovered():
     ]
     for r in via_cert:
         r["via"] = "certificate"
+        r.update(_first_seen(conn, run["project_id"], _FIRST_CERT_NAME, r["name"]))
         # The in-scope hosts that presented this certificate: the link between the name and the scan.
         cert = conn.execute("SELECT subject_cn FROM certificates WHERE run_id = ? AND cert_sha256 = ?",
                             (run["id"], r["cert_sha256"])).fetchone()
@@ -2210,6 +2230,7 @@ def network_discovered():
     ]
     for r in via_ptr:
         r["via"] = "reverse_dns"
+        r.update(_first_seen(conn, run["project_id"], _FIRST_PTR_NAME, r["name"]))
         # The in-scope names that resolve to the same address: the link between this name and the scan.
         same = conn.execute(
             "SELECT DISTINCT name FROM dns_records WHERE run_id = ? AND record_type = 'A' "

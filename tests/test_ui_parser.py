@@ -196,9 +196,9 @@ def test_nothing_is_suggested_for_an_empty_bar(page):
 
 def test_each_preset_is_a_distinct_set_of_the_three_checkboxes(page):
     presets = page.evaluate("() => window.__m.scan.SCAN_PRESETS.map((p) => ({id: p.id, values: p.values}))")
-    assert [p["id"] for p in presets] == ["standard", "thorough", "deep"]
+    assert [p["id"] for p in presets] == ["standard", "thorough", "deep", "all-in"]
     keys = {tuple(sorted(p["values"].items())) for p in presets}
-    assert len(keys) == 3
+    assert len(keys) == 4
 
 
 def test_a_set_of_checkboxes_names_its_preset_or_none(page):
@@ -209,6 +209,11 @@ def test_a_set_of_checkboxes_names_its_preset_or_none(page):
     assert preset_for({"shodanInternetdb": True, "deepFingerprint": True, "screenshots": True}) == "deep"
     # Deep fingerprint alone is not a preset, so the form must say Custom.
     assert preset_for({"shodanInternetdb": False, "deepFingerprint": True, "screenshots": False}) is None
+    everything = {"shodanInternetdb": True, "deepFingerprint": True, "screenshots": True,
+                  "wayback": True, "saasDns": True, "permutations": True}
+    assert preset_for(everything) == "all-in"
+    # Deep without the discovery sources is still Deep, not All-in.
+    assert preset_for({"shodanInternetdb": True, "deepFingerprint": True, "screenshots": True}) == "deep"
 
 
 def test_the_standard_preset_does_not_claim_to_be_passive(page):

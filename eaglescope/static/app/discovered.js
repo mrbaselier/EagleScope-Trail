@@ -91,13 +91,16 @@ export function DiscoveredView({ run, project, onNavigate }) {
 
       <${Notice} notice=${notice} onClose=${() => setNotice(null)} />
       ${data.rows.length ? html`<div class="scroll-x"><table class="plain">
-        <thead><tr><th>Name</th><th>Found via</th><th>Related to this scan</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Found via</th><th>First seen</th><th>Scan</th><th>Related to this scan</th><th></th></tr></thead>
         <tbody>${data.rows.map((r) => html`<tr>
           <td><code>${r.name}</code></td>
           <td><span class="chip" data-state="info">
             ${r.via === 'certificate' ? 'Certificate SAN' : 'Reverse DNS'}</span>
             ${r.ip ? html` <span class="subtle">(${r.ip})</span>` : null}
           </td>
+          <td class="subtle" style="font-size:12px;white-space:nowrap">
+            ${r.first_seen_at ? String(r.first_seen_at).replace('T', ' ').slice(0, 16) : '—'}</td>
+          <td class="subtle" style="font-size:12px">${r.first_seen_scan || '—'}</td>
           <td class="subtle" style="font-size:12px;max-width:340px">
             ${r.via === 'certificate'
               ? html`<div>Certificate${r.cert_cn ? html` for <code>${r.cert_cn}</code>` : null}

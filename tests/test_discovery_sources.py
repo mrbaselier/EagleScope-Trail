@@ -231,7 +231,7 @@ def test_saas_footprint_is_stored_per_domain_and_adds_no_hosts(tmp_path, monkeyp
 
 FORM_LABELS = (
     "Old URLs from the Wayback Machine (PASSIVE, opt-in)",
-    "Cloud services named in DNS records (DNS only, opt-in)",
+    "Cloud services named in DNS records (PASSIVE DNS only, opt-in)",
     "Names built from known ones, such as dev-api (ACTIVE, opt-in)",
 )
 
@@ -258,3 +258,32 @@ def test_the_rendered_form_starts_with_the_three_sources_unticked(browser_page, 
         assert box.count() == 1, f"missing: {label}"
         assert box.is_checked() is False, f"should start unticked: {label}"
     assert page.errors == [], f"page errors: {page.errors}"
+
+
+def test_every_trend_group_has_a_field_change_list():
+    """Since Last Scan drew 'fieldChanges is undefined' for the Scan health group, which had
+    no list. Each group key in the page must have one."""
+    from pathlib import Path
+    js = Path(__file__).resolve().parents[1] / "eaglescope" / "static" / "app" / "history.js"
+    text = js.read_text(encoding="utf-8")
+    groups = re.findall(r"\{ key: '([a-z_]+)', title:", text)
+    assert groups, "no trend groups found"
+    block = re.search(r"const byCategory = \{([^}]*)\}", text).group(1)
+    for key in groups:
+        assert re.search(rf"\b{key}\s*:", block), f"byCategory has no list for trend group {key!r}"
+
+
+def test_all_in_checks_every_box_except_brute_force_and_the_others_do_not():
+    """The scan levels in scan.js: All-in turns on every source; Standard, Thorough and Deep
+    leave the three discovery sources off, and brute force is in no level."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / "eaglescope" / "static" / "app" / "scan.js"
+            ).read_text(encoding="utf-8")
+    presets = dict(re.findall(r"id: '([a-z-]+)', label: '[^']*',.*?values: \{([^}]*)\}", text, re.S))
+    assert set(presets) == {"standard", "thorough", "deep", "all-in"}
+    for key in ("shodanInternetdb", "deepFingerprint", "screenshots", "wayback", "saasDns", "permutations"):
+        assert re.search(rf"{key}: true", presets["all-in"]), f"All-in must turn on {key}"
+    assert "brute" not in presets["all-in"].lower()
+    for level in ("standard", "thorough", "deep"):
+        for key in ("wayback", "saasDns", "permutations"):
+            assert re.search(rf"{key}: false", presets[level]), f"{level} must leave {key} off"

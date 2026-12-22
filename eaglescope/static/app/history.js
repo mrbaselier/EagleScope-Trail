@@ -138,7 +138,8 @@ export function ChangesView({ run, project, onNavigate }) {
   // same three categories as `TREND_GROUPS` — this is what lets each
   // category card say "and here's what specifically moved" next to its
   // sparkline, without a second fetch or a second filter surface.
-  const byCategory = { risk: [], applications: [], infrastructure: [] };
+  // Every trend group needs a list, including Scan health, which has no field-change category.
+  const byCategory = { risk: [], applications: [], infrastructure: [], scan: [] };
   shown.forEach((asset) => {
     (asset.fields || []).forEach((f) => {
       byCategory[classifyField(f.field)].push({ asset: asset.asset_key, field: f });

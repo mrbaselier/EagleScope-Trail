@@ -75,34 +75,46 @@ export const SCAN_PRESETS = [
   {
     id: 'standard', label: 'Standard',
     summary: 'One ordinary web request and one TLS handshake per endpoint. Nothing else.',
-    values: { shodanInternetdb: false, deepFingerprint: false, screenshots: false },
+    values: { shodanInternetdb: false, deepFingerprint: false, screenshots: false,
+      wayback: false, saasDns: false, permutations: false },
     targets: 'One web request and one TLS handshake per endpoint.',
     thirdParty: 'None.',
   },
   {
     id: 'thorough', label: 'Thorough',
     summary: 'Standard, plus a lookup of what Shodan has already recorded about your addresses.',
-    values: { shodanInternetdb: true, deepFingerprint: false, screenshots: false },
+    values: { shodanInternetdb: true, deepFingerprint: false, screenshots: false,
+      wayback: false, saasDns: false, permutations: false },
     targets: 'The same as Standard. The targets get no extra requests.',
     thirdParty: 'Your addresses are sent to Shodan (internetdb.shodan.io).',
   },
   {
     id: 'deep', label: 'Deep',
     summary: 'Thorough, plus published version files and a screenshot of each live page.',
-    values: { shodanInternetdb: true, deepFingerprint: true, screenshots: true },
+    values: { shodanInternetdb: true, deepFingerprint: true, screenshots: true,
+      wayback: false, saasDns: false, permutations: false },
     targets: 'A few GET requests per live endpoint for version files, and one headless browser visit each.',
     thirdParty: 'Shodan, as in Thorough. Scripts on the pages load from their own servers.',
   },
+  {
+    id: 'all-in', label: 'All-in',
+    summary: 'Every source except brute force: Deep, plus Wayback, cloud services from DNS and name permutations.',
+    values: { shodanInternetdb: true, deepFingerprint: true, screenshots: true,
+      wayback: true, saasDns: true, permutations: true },
+    targets: 'Deep, plus up to 2,000 DNS queries per domain for built names (dev-api, api-old). Brute force is never included.',
+    thirdParty: 'Shodan, the Internet Archive (Wayback) and the scripts on the pages. Cloud services are read from DNS only.',
+  },
 ];
 
+const PRESET_KEYS = ['shodanInternetdb', 'deepFingerprint', 'screenshots', 'wayback', 'saasDns', 'permutations'];
+
 export function presetFor(values) {
-  return SCAN_PRESETS.find((p) => p.values.shodanInternetdb === values.shodanInternetdb
-    && p.values.deepFingerprint === values.deepFingerprint
-    && p.values.screenshots === values.screenshots) || null;
+  return SCAN_PRESETS.find((p) => PRESET_KEYS.every((k) => Boolean(p.values[k]) === Boolean(values[k])))
+    || null;
 }
 
-function ScanPresets({ shodanInternetdb, deepFingerprint, screenshots, onChoose }) {
-  const current = presetFor({ shodanInternetdb, deepFingerprint, screenshots });
+function ScanPresets({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations, onChoose }) {
+  const current = presetFor({ shodanInternetdb, deepFingerprint, screenshots, wayback, saasDns, permutations });
   return html`<div style="margin-top:var(--space-3)">
     <div class="subtle" style="margin-bottom:6px">How much to ask of the targets</div>
     <div role="radiogroup" aria-label="Scan level" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)">
@@ -114,7 +126,7 @@ function ScanPresets({ shodanInternetdb, deepFingerprint, screenshots, onChoose 
         <span class="subtle" style="display:block;font-size:12px;margin-top:2px">${p.summary}</span>
       </button>`)}
     </div>
-    <div class="banner ${current && current.id === 'deep' ? 'warn' : 'info'}" style="margin-top:var(--space-2)">
+    <div class="banner ${current && (current.id === 'deep' || current.id === 'all-in') ? 'warn' : 'info'}" style="margin-top:var(--space-2)">
       ${current ? html`
         <div><strong>${current.label}:</strong> ${current.targets}</div>
         <div><strong>Third parties:</strong> ${current.thirdParty}</div>`
@@ -442,11 +454,14 @@ export function ScanPanel({ project, onIngested, embedded }) {
       </div>`}
 
       <${ScanPresets} shodanInternetdb=${shodanInternetdb} deepFingerprint=${deepFingerprint}
-        screenshots=${screenshots}
+        screenshots=${screenshots} wayback=${wayback} saasDns=${saasDns} permutations=${permutations}
         onChoose=${(values) => {
           setShodanInternetdb(values.shodanInternetdb);
           setDeepFingerprint(values.deepFingerprint);
           setScreenshots(values.screenshots);
+          setWayback(values.wayback);
+          setSaasDns(values.saasDns);
+          setPermutations(values.permutations);
         }} />
 
       ${!hasNonDomainTargets || domainCount ? html`<div style="margin-top:var(--space-3)">
@@ -505,7 +520,7 @@ export function ScanPanel({ project, onIngested, embedded }) {
         <label class="facet-row" style="width:auto">
           <input type="checkbox" checked=${saasDns}
             onChange=${(e) => setSaasDns(e.target.checked)} />
-          <span class="label">Cloud services named in DNS records (DNS only, opt-in)</span>
+          <span class="label">Cloud services named in DNS records (PASSIVE DNS only, opt-in)</span>
         </label>
         <div class="subtle" style="margin-left:22px">
           ${saasDns

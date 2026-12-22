@@ -3,6 +3,15 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (All-in scan level, first-seen dates, Since last scan fix)
+
+- New scan level **All-in**: every source except brute force. It is Deep, plus the three discovery sources (Wayback Machine,
+  cloud services from DNS records, names built from known ones). Standard, Thorough and Deep are unchanged.
+- The DNS option is labelled "PASSIVE DNS only, opt-in".
+- **Newly discovered** shows, for each name, the date and the scan it was first found in. The date is the scan's start time; the
+  scan name is its label, or its run key when no label was given.
+- **Since last scan** no longer fails with "fieldChanges is undefined". The Scan health group had no list of field changes.
+
 ## 2026-12-22 (three more discovery sources)
 
 - New, opt-in discovery sources in the scan form, the command line and the preflight plan:

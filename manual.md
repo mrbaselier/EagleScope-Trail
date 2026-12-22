@@ -176,7 +176,7 @@ Configuration, `#changed` What changed, `#verify` Verify, `#schedules` Schedules
 | **Software** (EASM section) | Products and versions found, grouped by product, and where each one runs. |
 | **EASM Reports** (EASM section) | The external attack surface as one management report with the EagleScope logo: status, risk, exposure, devices, the riskiest hosts, end-of-life software and change since the last scan. Open it and print or save it as PDF, or download the HTML. |
 | **All issues** | Every finding, ranked by severity, with evidence and a fix. Start here day to day. **Screenshots** is the visual triage view: the start-page screenshots, riskiest first (section 3, Screenshots). |
-| **Since last scan** and **Newly discovered** | New, gone and modified assets since the previous scan, and names found in certificates or neighbouring addresses that no earlier scan had seen. |
+| **Since last scan** and **Newly discovered** | New, gone and modified assets since the previous scan, and names found in certificates or neighbouring addresses that no earlier scan had seen. Newly discovered shows, for each name, the date and the scan it was first found in. |
 | **Scans & projects** | Start a scan, upload an httpx CSV, manage projects, disabled domains, notifications, and the danger zone (delete a project's data or everything). |
 | **Schedules** | Every recurring scan across projects. |
 | **What was collected** | What each scan could and could not see. |
@@ -282,13 +282,14 @@ scan box in the first-run screen.
    | **Standard** | Nothing | One ordinary web request and one TLS handshake per endpoint | None |
    | **Thorough** | Shodan InternetDB lookup | The same as Standard | Your addresses go to Shodan |
    | **Deep** | Version-file fingerprint and a page screenshot | A few GET requests per live endpoint, and one headless browser visit each | Shodan, and the pages' own scripts |
+   | **All-in** | Everything in Deep, plus the three discovery sources in step 3a (Wayback Machine, cloud services from DNS records, names built from known ones) | Deep, plus up to 2,000 DNS queries per domain for built names | Shodan, the Internet Archive, and the pages' own scripts. Brute force is never included |
 
    Standard is not passive: the web request and the TLS handshake are active,
    and every scan makes them. The preflight summary lists each step. The checkboxes under the levels show the same
    settings. A set of checkboxes that matches no level is shown as **Custom**.
-   The three discovery sources in step 3a of the pipeline (Wayback Machine, cloud
-   services from DNS records, names built from known ones) are not part of any level. Tick them
-   yourself under the checkboxes.
+   Standard, Thorough and Deep leave the three discovery sources in step 3a of the pipeline
+   (Wayback Machine, cloud services from DNS records, names built from known ones) off. All-in turns them
+   on. Brute force is never part of a level.
 5. Leave **Find subdomains first** ticked to enumerate passive sources, or
    untick it to probe only what you typed.
 6. Tick the authorisation box.
