@@ -400,7 +400,7 @@ The pipeline lives in `eaglescope/scan/runner.py` and `eaglescope/scan/options.p
      result is kept with the scan and adds no hosts.
    - **Email records: SPF, DKIM and DMARC** (**DNS only, opt-in**; off by default; part of **All-in**).
      Reads each typed domain's sender policy (SPF), its DMARC policy, and its DKIM key. DKIM is looked up under
-     22 common selectors (`google`, `selector1`, `default`, and others), so a key under a private selector is not
+     23 common selectors (`google`, `selector1`, `default`, and others), so a key under a private selector is not
      seen; that absence is reported as *not seen*, not as a fault. The lookups go to the domain's own name servers.
      No mail server is contacted. The result is a summary per domain, shown on its row in **Asset Overview** when
      **Group by domain** is on, and it does not change any score. Findings: no SPF or DMARC record, an SPF that accepts

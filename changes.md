@@ -6,7 +6,7 @@ changed, why, and anything you need to do after pulling it.
 ## 2026-12-22 (email records, Validate finding)
 
 - **Email records (SPF, DKIM, DMARC).** New opt-in discovery step, part of **All-in**. Reads each typed domain's SPF
-  and DMARC records and looks for DKIM under 22 common selectors. The lookups go to the domains' own name servers.
+  and DMARC records and looks for DKIM under 23 common selectors. The lookups go to the domains' own name servers.
   Results are stored per run (migration 043, `domain_email_auth`), served by `GET /api/email-auth`, and shown as
   chips on each domain row in Asset Overview when grouping is on. The check does not change any score.
   Re-run the scan to see it; older runs have no result.
