@@ -1607,8 +1607,9 @@ plain words**, and **explaining a rule in plain words**.
   **explanation** sends the rule's own text (its title, the static explanation, the fix), never a
   host, URL, or finding. **Validate finding** sends the names and points of a host's checks, its port, status
   code, response class and technology names. It never sends the host name, its address, the page title or any
-  response content, and it is asked only when you press the button. Do not type customer names into a question
-  or a description.
+  response content, and it is asked only when you press the button. **Recording a verdict** sends the check's
+  name, severity and family, and the output you pasted after redaction (see below). Do not type customer names
+  into a question or a description.
 - **Asking the grid.** Type a question in the box above the grid and press **Ask**. The answer is
   turned into a filter that the grid applies, with a sentence saying what it finds. Each filter is
   checked against the same rules as the search bar, so an unknown column is refused and nothing is
@@ -1622,6 +1623,14 @@ plain words**, and **explaining a rule in plain words**.
   names. It does **not** receive the host name, its address, the page title or any response content. The
   **What was sent** panel shows exactly what went. The commands come from a fixed, reviewed list and only read
   (`curl -sI`, `openssl s_client`, `dig`, `nc -vz`). The AI never writes a command.
+- **Recording what a command showed.** Under the commands, choose a check and paste the output of one command.
+  **Preview what is sent** shows the text after redaction: the host name, addresses and e-mail addresses are
+  replaced by labels, and the output is cut at 4,000 characters. Redaction cannot see a name that is not the
+  host itself, so read the preview before you send. **Send to AI and record** asks the AI for a verdict:
+  **Confirmed**, **Not reproduced** or **Inconclusive**, with the reason and the one line it relied on. The
+  record keeps the verdict, the reason, that line, the command, a SHA-256 fingerprint of the output and its
+  length. **The pasted output is not stored.** Who judged it, and when, is in the list under the form. The
+  call is audited (`score.ai.verdict`) and counts toward the daily limit.
 - **What comes back is checked, not trusted.** A draft goes through the gate, and any classification
   block is removed, so a draft cannot name a CVE. A question's filter goes through the grid's own
   compilers. An explanation is shown as text and changes nothing.

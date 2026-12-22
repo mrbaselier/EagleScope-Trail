@@ -199,6 +199,124 @@ function ValidateTab({ endpointKey, run, project }) {
       <button class="btn btn-quiet" style="margin-top:var(--space-3)" onClick=${() => setResult(null)}>
         Clear</button>
     </div>` : null}
+    <${RecordVerdict} endpointKey=${endpointKey} run=${run} project=${project} />
+  </div>`;
+}
+
+const VERDICT_LABEL = {
+  confirmed: { text: 'Confirmed', state: 'bad' },
+  not_reproduced: { text: 'Not reproduced', state: 'good' },
+  inconclusive: { text: 'Inconclusive', state: 'warn' },
+};
+
+// Record what a command showed: the person pastes the output, sees what will be sent after redaction,
+// and the AI judges the check. Only the verdict, its reason and a fingerprint of the output are kept.
+function RecordVerdict({ endpointKey, run, project }) {
+  const [info, setInfo] = useState(null);
+  const [ruleId, setRuleId] = useState('');
+  const [label, setLabel] = useState('');
+  const [output, setOutput] = useState('');
+  const [preview, setPreview] = useState(null);
+  const [verdict, setVerdict] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = () => edition.pro.proApi.verdicts(endpointKey, run, project)
+    .then((d) => (d.error ? setError(d.error) : setInfo(d)))
+    .catch((e) => setError(e.message));
+  useEffect(() => {
+    setInfo(null); setPreview(null); setVerdict(null); setError(null); setOutput('');
+    load();
+  }, [endpointKey, run, project]);
+
+  const body = () => ({ run, project, rule_id: ruleId, output, command_label: label });
+  const changeOutput = (value) => { setOutput(value); setPreview(null); };
+  const previewIt = () => {
+    setBusy(true); setError(null);
+    edition.pro.proApi.previewVerdict(endpointKey, body())
+      .then((d) => (d.error ? setError(d.error) : setPreview(d)))
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+  const sendIt = () => {
+    setBusy(true); setError(null);
+    edition.pro.proApi.judgeVerdict(endpointKey, body())
+      .then((d) => {
+        if (d.error) { setError(d.error); return; }
+        setVerdict(d); setPreview(null); setOutput(''); load();
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+
+  const checks = (info && info.checks) || [];
+  const commands = (info && info.commands) || [];
+  const verdicts = (info && info.verdicts) || [];
+  const previewMatches = preview && preview.check && preview.check.id === ruleId;
+  const shown = verdict ? VERDICT_LABEL[verdict.verdict] : null;
+
+  return html`<div style="margin-top:var(--space-5);border-top:1px solid var(--line, #ddd);padding-top:var(--space-4)">
+    <h4 style="margin:0 0 4px">Record what the commands showed</h4>
+    <p class="subtle" style="margin-top:0">
+      Run one of the commands above, paste its output here, and the AI judges the check. The output is
+      cut and redacted first, and you see exactly what will be sent before it goes. The output itself is
+      not stored: only a fingerprint, its length, the verdict and the one line the AI relied on.
+    </p>
+    <div style="display:grid;gap:var(--space-2)">
+      <label>Check
+        <select class="input" value=${ruleId} onChange=${(e) => { setRuleId(e.target.value); setPreview(null); }}>
+          <option value="">Choose a check</option>
+          ${checks.map((c) => html`<option value=${c.id}>${c.title} (${c.points} points)</option>`)}
+        </select>
+      </label>
+      <label>Command you ran (optional)
+        <select class="input" value=${label} onChange=${(e) => setLabel(e.target.value)}>
+          <option value="">Not specified</option>
+          ${commands.map((c) => html`<option value=${c.label}>${c.label}</option>`)}
+        </select>
+      </label>
+      <label>Output
+        <textarea class="input" rows="6" placeholder="Paste the command's output here"
+          value=${output} onInput=${(e) => changeOutput(e.target.value)}
+          style="font-family:var(--mono, monospace);font-size:12px"></textarea>
+      </label>
+    </div>
+    <div style="display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap">
+      <button class="btn" disabled=${busy || !ruleId || !output.trim()} onClick=${previewIt}>
+        Preview what is sent</button>
+      <button class="btn btn-primary" disabled=${busy || !previewMatches} onClick=${sendIt}>
+        Send to AI and record</button>
+    </div>
+    ${error ? html`<div class="banner error" style="margin-top:var(--space-3)">${error}</div>` : null}
+    ${preview && html`<div style="margin-top:var(--space-3)">
+      <div class="subtle">What will be sent. Replaced: ${preview.counts.host} host name(s),
+        ${preview.counts.address} address(es), ${preview.counts.email} e-mail address(es).
+        ${preview.counts.cut ? ' The output was cut to its first 4000 characters.' : ''}
+        Names that are not this host are not replaced, so check the text before you send it.</div>
+      <pre style="white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto">${preview.redacted}</pre>
+    </div>`}
+    ${verdict && shown && html`<div class="card" style="margin-top:var(--space-3)">
+      <span class="chip" data-state=${shown.state}>${shown.text}</span>
+      <p style="margin:var(--space-2) 0">${verdict.reason}</p>
+      ${verdict.evidence ? html`<div class="subtle">The line it relied on:</div>
+        <pre style="white-space:pre-wrap">${verdict.evidence}</pre>` : null}
+      <div class="subtle">Recorded as #${verdict.id} by ${verdict.provider} (${verdict.model}).</div>
+    </div>`}
+    ${verdicts.length ? html`<div style="margin-top:var(--space-4)">
+      <div class="subtle" style="margin-bottom:4px">Recorded for this endpoint</div>
+      <table class="plain"><tbody>
+        ${verdicts.map((v) => {
+          const meta = VERDICT_LABEL[v.verdict] || VERDICT_LABEL.inconclusive;
+          return html`<tr>
+            <td class="subtle" style="white-space:nowrap">${String(v.judged_at || '').slice(0, 16).replace('T', ' ')}</td>
+            <td><span class="chip" data-state=${meta.state}>${meta.text}</span></td>
+            <td>${v.rule_id}</td>
+            <td>${v.reason}</td>
+            <td class="subtle">${v.judged_by}</td>
+          </tr>`;
+        })}
+      </tbody></table>
+    </div>` : null}
   </div>`;
 }
 

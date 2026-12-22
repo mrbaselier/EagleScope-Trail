@@ -241,6 +241,8 @@ from that project. EagleScope builds these additions on top.
   AI explanations with the provider of your choice, including a local server.
 - **Validate finding (AI, optional).** A drawer tab that explains a host's score in plain words, with the read-only
   commands to check it yourself. It appears only while the AI assistant is on, and it is asked only on request.
+  You can paste a command's output and have the AI record a verdict (confirmed, not reproduced, inconclusive).
+  The output is redacted and previewed first, and it is not stored.
 - **Editable scoring.** Admins change the points of each rule and the caps of each bucket in the browser.
   The change is saved in the data folder and applies to new scans. `eaglescope rescore` updates the stored
   scores.

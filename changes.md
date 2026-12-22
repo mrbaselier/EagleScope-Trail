@@ -3,6 +3,15 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-22 (verdicts from pasted output)
+
+- **Recording a verdict (Pro, AI).** In the Validate finding tab, paste the output of one of the commands and
+  choose the check. Preview what will be sent (host name, addresses and e-mail addresses redacted; output cut at
+  4,000 characters), then send. The AI returns confirmed, not reproduced or inconclusive, with the reason and the
+  line it relied on. Migration 044 (`check_verdicts`) keeps the verdict and a SHA-256 fingerprint of the output;
+  **the pasted output itself is not stored**. Routes: `GET /api/score/<key>/verdicts`, `POST .../verdict/preview`,
+  `POST .../verdict`. Audited as `score.ai.verdict`.
+
 ## 2026-12-22 (email records, Validate finding)
 
 - **Email records (SPF, DKIM, DMARC).** New opt-in discovery step, part of **All-in**. Reads each typed domain's SPF
