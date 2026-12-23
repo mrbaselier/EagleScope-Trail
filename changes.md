@@ -3,6 +3,13 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-23 (release signing and the licence server)
+
+- `tools/release_signing.py`: signs the Update Package's `SHA256SUMS` with a release key and verifies the whole
+  package. Pro only. The release key is separate from the licence key and is never in a repository.
+- Licence server: the public API is limited per address (`LICENCE_RATE_PER_MINUTE`, default 30). Limit reached: `429`.
+- Licence server: a nightly copy of the licence database, checked for integrity, before the restic backup.
+
 ## 2026-12-23 (online licence activation)
 
 - The licence server's production key (`prod-1`) is built into the code. Licences are checked only against the keys
