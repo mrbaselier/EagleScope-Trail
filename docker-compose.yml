@@ -37,7 +37,6 @@ services:
       #   SUBFINDER_CONFIG: /app/config/subfinder.yaml
       EAGLESCOPE_DATA_DIR: /data
       # Development licence key (public part only). Empty in the shipped build.
-      EAGLESCOPE_LICENCE_PUBKEYS: ${EAGLESCOPE_LICENCE_PUBKEYS:-}
       # The setup key creates the first admin account. It is generated once on
       # first start and printed to `docker logs` if left unset here. Uncomment
       # to pin it instead (e.g. for CI). It has no use once an admin exists.

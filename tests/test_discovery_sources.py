@@ -250,9 +250,13 @@ def test_the_served_scan_form_offers_the_three_sources(server):  # noqa: F811
 def test_the_rendered_form_starts_with_the_three_sources_unticked(browser_page, server):  # noqa: F811
     page = browser_page
     _settle(page, server, "#runs")
-    page.wait_for_timeout(500)
+    # The form draws after the scanner check returns. Wait for the network to go quiet, then for the form,
+    # instead of a fixed pause that a busy run can overtake.
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(300)
     if page.locator("text=The scanners are not installed here").count():
         pytest.skip("the scan form is shown only when the scanners are installed on this host")
+    page.locator("label.facet-row", has_text=FORM_LABELS[0]).first.wait_for(timeout=15000)
     for label in FORM_LABELS:
         box = page.locator("label.facet-row", has_text=label).locator("input[type=checkbox]")
         assert box.count() == 1, f"missing: {label}"

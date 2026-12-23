@@ -5,6 +5,11 @@ changed, why, and anything you need to do after pulling it.
 
 ## 2026-12-23 (online licence activation)
 
+- The licence server's production key (`prod-1`) is built into the code. Licences are checked only against the keys
+  built into the release.
+- The `EAGLESCOPE_LICENCE_PUBKEYS` environment override is removed, from the code and from the compose file. An
+  environment variable can no longer add a trusted key.
+
 - Settings → Licence: enter the licence key and press **Activate licence**. EagleScope activates it with the
   licence server and checks it once a day. **Check now** checks straight away. A hand-typed token is kept under
   *Installation without internet access*. The server address can be changed there for testing.
