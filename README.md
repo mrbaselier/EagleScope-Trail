@@ -134,8 +134,8 @@ another tool, **Host list (.txt)** gives one host per line.
 ## Free trial and licence
 
 Without a licence EagleScope runs as a free trial: one apex domain and basic scans. Verify checks,
-QuickScan and scheduled scans need a licence. An admin installs one under Settings →
-Licence. The manual (section 7c) explains the details.
+QuickScan and scheduled scans need a licence. An admin enters the licence key under Settings →
+Licence and presses Activate. The manual (section 7c) explains the details.
 
 ## Disabled domains
 

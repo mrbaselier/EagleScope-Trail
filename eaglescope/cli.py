@@ -600,6 +600,10 @@ def cmd_serve(args) -> int:
         from eaglescope.pro.scheduler import Scheduler
 
         Scheduler(cfg).start()
+        # Online licence: a key entered in Settings is checked with the licence server once a day.
+        from eaglescope.pro.licensing.online import start_daily_check
+
+        start_daily_check(cfg.db_path)
 
     app.run(host=args.host, port=args.port, debug=args.reload, use_reloader=args.reload)
     return EXIT_OK

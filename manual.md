@@ -936,10 +936,18 @@ EagleScope runs in one of two modes.
   each page says what unlocks with a licence. IP addresses and ranges are refused.
 - **Licensed.** The features named in the licence work, within its domain limit, until its expiry date.
 
-**Installing a licence.** An admin opens **Settings → Licence**, pastes the licence key they were given
-and presses **Install licence**. Only an admin sees the licence and changes it.
-A key is a signed token. EagleScope checks the signature with a public key that ships in the code, so a
-key cannot be made up or changed. A key is also bound to one installation when the licence server says so.
+**Activating a licence.** An admin opens **Settings → Licence**, pastes the licence key (it looks like
+`ESL-XXXX-XXXX-XXXX-XXXX`) and presses **Activate licence**. EagleScope contacts the licence server
+(`https://licence.eaglescope.io` by default), receives a signed licence and stores it. The installation then
+checks the licence **once a day**, and **Check now** checks it straight away. Only the licence key and a random
+installation id leave the machine. No scan data, host names, reports or account details are sent.
+
+An installation without internet access can instead install a signed token by hand: open **Installation
+without internet access** in the same card and paste the token. A token installed by hand is not checked
+online, so it lasts until its expiry date.
+
+Only an admin sees the licence and changes it. The licence server address can be changed in the same card,
+for testing only.
 
 **When a licence stops working.** If the key expires, is changed, belongs to another installation or is
 damaged, the installation falls back to the free trial and Settings shows the reason. Nothing is deleted:
@@ -950,12 +958,15 @@ check that matters most is in the server code, which a determined person can cha
 must stay protected are planned to move to a private package that is delivered only after activation. Until
 then, treat the open-source build as the trial.
 
+**What the daily check does.** A check that the server refuses (the licence is revoked, expired, or has become
+stale, or belongs to another installation) returns this installation to the free trial on the spot, and the
+reason is shown in Settings. A check that cannot reach the server changes nothing, so a licence survives a
+temporary outage or a payment problem until its expiry date.
+
 **One licence, one installation.** A licence is active on one installation at a time. While it is active
 there, it cannot be activated on another installation. If the active installation has not contacted the
-licence service for **14 days**, the licence becomes **stale**, and it can then be activated on another
-installation. The licence provider can also set a licence to stale by hand. These rules are enforced by the
-licence service, which is not yet live; until then, the installation checks only the signature and the
-expiry date of the key.
+licence server for **14 days**, the licence becomes **stale**, and it can then be activated on another
+installation. The licence provider can also set a licence to stale by hand.
 
 ## 7d. Export and import: backups and upgrades
 

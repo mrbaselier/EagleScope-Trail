@@ -3,6 +3,17 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-23 (online licence activation)
+
+- Settings → Licence: enter the licence key and press **Activate licence**. EagleScope activates it with the
+  licence server and checks it once a day. **Check now** checks straight away. A hand-typed token is kept under
+  *Installation without internet access*. The server address can be changed there for testing.
+- Only the key and the installation id are sent. The key is never written to the audit log.
+- A refusal from the server returns the installation to the trial and shows the reason. An outage keeps the licence.
+- New routes: `POST /api/license/activate`, `POST /api/license/check`, `PUT /api/license/server`. Admin only.
+- Migration 045 adds the licence key, server, last-check time and notice to the settings.
+- Pro only. The Trail build has no activation code.
+
 ## 2026-12-22 (requirements and platforms)
 
 - README *Requirements*: Linux (tested), Windows 10 22H2 or 11 with Docker Desktop and WSL 2 (not yet tested), macOS
