@@ -30,11 +30,11 @@ classifiers = [
 # so there is no npm, no bundler, and no build step; charts are hand-rolled SVG;
 # the spreadsheet writer is zipped XML rather than a library. Fewer moving parts
 # to keep current, and the whole thing runs offline. cryptography is here only to
-# verify licence signatures (Ed25519). Do not hand-roll that check.
+# verify licence signatures (Ed25519 and ML-DSA-65). Do not hand-roll that check.
 dependencies = [
     "Flask>=3.0,<4.0",
     "PyYAML>=6.0",
-    "cryptography>=42.0",
+    "cryptography>=50,<52",
     "Markdown>=3.5,<4",
 ]
 
