@@ -1464,7 +1464,7 @@ curl -s -X POST http://127.0.0.1:8099/api/agreements/3/revoke \
   agreement relies on them.
 - **Curated** upstream templates, listed in `config/verify_curated.yaml` with the sha256
   of each file, the upstream commit and the licence (MIT, in
-  `config/verify_curated/LICENSE-nuclei-templates.md`). Six are listed: SVN, Mercurial and
+  `config/verify_curated/LICENSE-nuclei-templates.md`; see THIRD-PARTY-NOTICES.md). Six are listed: SVN, Mercurial and
   `.gitmodules` exposure, a VS Code folder, Go `expvar` debug output, and Composer files.
   Each entry loads only when a reviewer has filled in `reviewed_by` and `reviewed_on`,
   and the file still matches its hash. Until then they are not in the library.

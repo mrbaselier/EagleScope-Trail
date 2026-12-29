@@ -1,21 +1,35 @@
-MIT License
+EagleScope License
 
-Copyright (c) 2026 frogy
+Copyright (c) 2026 Jarno Baselier, trading as Jarno Baselier Cybersecurity, Hertesprong 58, 4874 JB Etten-Leur,
+The Netherlands. All rights reserved, except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Parts of this software are third-party code under their own licences. Those parts are listed in
+THIRD-PARTY-NOTICES.md and remain under those licences, which apply to them.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Use. You may download, install and run EagleScope for your own internal security assessment purposes. This
+   includes a commercial organisation assessing its own systems.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. No modification. You may not modify, adapt, translate or create derivative works of EagleScope. You may not
+   remove, bypass or alter licence checks or feature restrictions.
+
+3. No reverse engineering. You may not reverse engineer, decompile or disassemble EagleScope, except where
+   applicable law expressly permits this despite this restriction.
+
+4. No distribution. You may not copy, distribute, publish, sublicense, sell, rent or make EagleScope available to
+   any third party, and you may not offer it as a service to others. Making the copies needed to install and run
+   it for your own use is permitted.
+
+5. Trail and licensed versions. The Trail version is free of charge, with the limits described in its
+   documentation. Licensed features need a licence key from the Licensor, under the Terms of Service, Data
+   Processing and Privacy Statement published at https://eaglescope.io.
+
+6. Termination. This licence ends automatically if you break any of its terms. On termination you must stop using
+   EagleScope and delete all copies.
+
+7. No warranty. EagleScope is provided "as is", without warranty of any kind, to the extent permitted by law.
+   Nothing in this licence limits a right that cannot be limited under mandatory law.
+
+8. Liability. The Licensor's liability is limited as set out in the Terms of Service.
+
+9. Governing law. This licence is governed by the laws of the Netherlands. The competent courts in the Netherlands
+   decide disputes, subject to mandatory jurisdiction rules.

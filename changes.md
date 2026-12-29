@@ -3,6 +3,14 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-30 (licence)
+
+- **Licence changed to the EagleScope License** (`LICENSE`). EagleScope may be used, but not modified, redistributed
+  or reverse engineered. The MIT notice for the code derived from FrogScope moved to `THIRD-PARTY-NOTICES.md`, where
+  that code keeps its MIT licence. The SBOM now names the EagleScope License.
+- Account and licence documents updated (Terms, Testing Agreement, privacy notice); private persons ask for immediate
+  start on the buy form (clause 4.9).
+
 ## 2026-12-23 (release signing and the licence server)
 
 - `tools/release_signing.py`: signs the Update Package's `SHA256SUMS` with a release key and verifies the whole
@@ -117,7 +125,7 @@ changed, why, and anything you need to do after pulling it.
 - Code comments no longer name the earlier project. The logic is unchanged.
 - **Docker project and data volume renamed** to `eaglescope` and `eaglescope_eaglescope-data`. The data was
   copied and checked file by file before the switch. The old volumes are kept until you remove them.
-- The original-work credit stays in the README and in `LICENSE`, which the MIT licence requires.
+- The original-work credit stays in the README and in `THIRD-PARTY-NOTICES.md`, which the MIT licence requires.
 
 ## 2026-12-21 (wordmark) — the logo with its name is the main logo
 
