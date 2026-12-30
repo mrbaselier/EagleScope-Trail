@@ -331,3 +331,39 @@ body.layout-modern .m-page-titles { display: flex; flex-direction: column; min-w
 .trail-banner { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   gap: 8px; padding: 8px 16px; background: var(--color-primary-dim); color: var(--color-text);
   border-bottom: 1px solid var(--color-primary); font-size: 13px; line-height: 1.4; text-align: center; }
+
+/* AdvancedScan page (shared with Trail). Only used on that page; classes start with adv-. */
+.adv { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.adv-hero { padding: var(--space-5); border-color: var(--color-primary-dim); }
+.adv-eyebrow { font-size: var(--text-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--color-primary); }
+.adv-title { margin: var(--space-2) 0 var(--space-3); font-size: var(--text-2xl); letter-spacing: -.01em; }
+.adv-lead { margin: 0; font-size: var(--text-md); line-height: 1.6; color: var(--color-text-muted); max-width: 62ch; }
+.adv-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; margin-top: var(--space-4); }
+.adv-ghost { background: transparent; border: 1px solid var(--color-border); }
+.adv-ghost:hover { border-color: var(--color-primary); }
+.adv-note { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--color-text-subtle); }
+.adv-card h3 { margin: 0 0 var(--space-3); }
+.adv-path { width: 100%; height: auto; display: block; margin-bottom: var(--space-3); }
+.adv-path-line { stroke: var(--color-border); stroke-width: 2; fill: none; stroke-dasharray: 4 6; }
+.adv-path circle { fill: var(--color-surface-raised); stroke: var(--color-primary); stroke-width: 2; }
+.adv-path text { fill: var(--color-text-muted); font-size: 13px; }
+.adv-node-hit circle { fill: var(--color-primary-dim); }
+.adv-node-hit text { fill: var(--color-text); }
+.adv-dot { fill: var(--color-primary); stroke: none; }
+.adv-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.adv-step { display: flex; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); }
+.adv-step p { margin: 4px 0 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.5; }
+.adv-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--color-primary-dim); color: var(--color-text); font-weight: 600; font-size: var(--text-sm); }
+.adv-finding { border: 1px solid var(--color-border); border-left: 3px solid var(--color-high); border-radius: var(--radius-md); padding: var(--space-4); }
+.adv-finding header { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-2); }
+.adv-finding h4 { margin: 0; font-size: var(--text-md); flex: 1 1 240px; }
+.adv-finding p, .adv-finding ol { font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-muted); margin: 0 0 var(--space-3); }
+.adv-finding ol { padding-left: 20px; }
+.adv-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-subtle); margin: var(--space-3) 0 var(--space-2); }
+.adv-evidence { margin: 0 0 var(--space-3); padding: var(--space-3); background: var(--color-surface-muted); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-x: auto; color: var(--color-text); }
+.adv-sev { font-size: var(--text-xs); padding: 2px 8px; border-radius: 999px; background: var(--color-high); color: #111; font-weight: 600; }
+.adv-verified { font-size: var(--text-xs); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-success); color: var(--color-success); }
+.adv-list { margin: 0; padding-left: 20px; line-height: 1.7; color: var(--color-text-muted); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) { .adv * { animation: none !important; transition: none !important; } }

@@ -3,6 +3,13 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2026-12-30 (AdvancedScan page)
+
+- **The AdvancedScan page is built out.** It explains how a test runs (an attack-path animation, then four steps),
+  shows a sample report with a made-up finding, and links to the website to order. Prices are not shown in the
+  application; they are on eaglescope.io. The page makes no network calls and works offline.
+- Nothing to do after pulling it. Animations stop when the system asks for reduced motion.
+
 ## 2026-12-30 (licence)
 
 - **Licence changed to the EagleScope License** (`LICENSE`). EagleScope may be used, but not modified, redistributed
