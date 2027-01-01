@@ -3,6 +3,27 @@
 A running log of changes to EagleScope, newest first. Each entry says what
 changed, why, and anything you need to do after pulling it.
 
+## 2027-01-01 (Update Package: compose fix)
+
+- **Fixed: the Update Package carried an external data volume.** The compose file in the package named the
+  developer's Pro volume as external. A customer's Trail installation does not have that volume, so the upgrade
+  would fail. The volume is now the project's own volume again, and the Trail keeps its own data. A test keeps the
+  external volume out of the package.
+- **Action needed:** the package in `EagleScope Update Package` was rebuilt and signed again with the same version
+  (1.1.1), and the copy on the VPS in `/srv/licence/releases` must be replaced. Any copy of 1.1.1 made before this
+  date carries the fault and must not be used.
+
+## 2026-12-31 (hybrid release signing)
+
+- **Update Package signing is hybrid.** `tools/release_signing.py` signs SHA256SUMS with Ed25519 and ML-DSA-65. A release
+  is genuine only when both signatures verify. `tools/make_update.py --release-key <BASE>` signs the package and ships
+  `SHA256SUMS.sig`, `RELEASE_PUBLIC_KEYS.txt` and the verifier `release_signing.py`. Without the key the build stays
+  unsigned, and the install notes say so.
+- **Release key:** the release key exists (key id `795c2b9b`). Keep its two private key files offline and encrypted. Build
+  every release with `--release-key`. The 1.1.1 package in `EagleScope Update Package` is signed with it, and the verifier
+  confirms both signatures and every file.
+- Tests: `tests/test_release_signing.py` (13 tests, throwaway keys). The Pro-only marker is set in `make_trail.py`.
+
 ## 2026-12-30 (AdvancedScan page)
 
 - **The AdvancedScan page is built out.** It explains how a test runs (an attack-path animation, then four steps),

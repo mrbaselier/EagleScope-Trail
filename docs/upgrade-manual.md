@@ -31,7 +31,9 @@ has the same steps as above with the file replacement made explicit:
 1. Make the snapshot or backup, and export your data, as in steps 1 and 2 above.
 2. Stop the application in the Trail folder: `docker compose stop`.
 3. Unpack the zip over the Trail folder, overwriting the files. Your `.env` and your `config` changes are kept.
-4. Check the files with `sha256sum -c SHA256SUMS`. Every line must say `OK`.
+4. Check the package as `INSTALL.txt` describes. A signed package must print `release verified`: that confirms both
+   signatures (Ed25519 and ML-DSA-65) and every file. An unsigned package, which its install notes say it is, can
+   only be checked with `sha256sum -c SHA256SUMS`, and that does not prove who made it.
 5. Delete the files listed in `REMOVE.txt`, if any.
 6. Start it again: `docker compose up -d --build`.
 7. Open **Settings**. It now shows the full version. Install your licence in **Settings → Licence**.

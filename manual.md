@@ -899,6 +899,13 @@ The image is larger as a result.
 HTTP is not spidered. A scan that takes too long is stopped and recorded as failed
 or cut short, and the report says which.
 
+## 7c. AdvancedScan (information page)
+
+The **AdvancedScan** item in the Security Scan group opens an information page. It explains an AI penetration test of
+one website or web app: how a test runs, what a report contains (a sample finding is shown), and what you receive.
+The **Order an AI pentest at eaglescope.io** button opens the website. Tokens are sold on the website, and this
+installation does not start or sell AdvancedScan scans. The page makes no network calls.
+
 ## 7a. Devices and open ports
 
 **Devices** (Asset Overview → Devices) lists every host of the run as one device, with its type,
